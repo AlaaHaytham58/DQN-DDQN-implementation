@@ -43,7 +43,9 @@ def get_args():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--no_video", action="store_true")
     p.add_argument("--project", default="CMPS458-A3-DQN")
-    p.add_argument("--entity", default=None)  # your W&B team name, so both teammates log to one project
+    p.add_argument("--entity", default=None)        # W&B team/user, so both teammates log to one project
+    p.add_argument("--group", default="baseline")  # e.g. baseline, hp-gamma, hp-lr (for filtering in W&B)
+    p.add_argument("--name", default=None)         # run name shown in W&B
     args = vars(p.parse_args())
     for k, v in DEFAULTS[args["env"]].items():   # fill in env defaults
         if args[k] is None:
@@ -131,8 +133,8 @@ def record(agent, cfg, device, run_name):
 
 def main():
     cfg = get_args()
-    run = wandb.init(project=cfg["project"], entity=cfg["entity"], config=cfg,
-                     name=f"{cfg['env']}-{cfg['algo']}-lr{cfg['lr']}-g{cfg['gamma']}")
+    run = wandb.init(project=cfg["project"], entity=cfg["entity"], config=cfg, group=cfg["group"],
+                     name=cfg["name"] or f"{cfg['env']}-{cfg['algo']}-{cfg['group']}")
     cfg = dict(wandb.config)   # lets W&B sweeps override values
     torch.manual_seed(cfg["seed"]); np.random.seed(cfg["seed"])
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
