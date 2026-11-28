@@ -1,0 +1,46 @@
+[2026-11-28 02:10:19] === Starting 22 runs ===
+[2026-11-28 02:10:19] (1/22) START CartPole-v1-ddqn-gamma=0.9
+[2026-11-28 02:18:03] (1/22) DONE  CartPole-v1-ddqn-gamma=0.9  [7.7 min]
+[2026-11-28 02:18:03] (2/22) START CartPole-v1-ddqn-gamma=0.95
+[2026-11-28 02:25:37] (2/22) DONE  CartPole-v1-ddqn-gamma=0.95  [7.6 min]
+[2026-11-28 02:25:37] (3/22) START CartPole-v1-ddqn-lr=0.0001
+[2026-11-28 02:39:08] (3/22) DONE  CartPole-v1-ddqn-lr=0.0001  [13.5 min]
+[2026-11-28 02:39:08] (4/22) START CartPole-v1-ddqn-lr=0.001
+[2026-11-28 02:54:20] (4/22) DONE  CartPole-v1-ddqn-lr=0.001  [15.2 min]
+[2026-11-28 02:54:20] (5/22) START CartPole-v1-ddqn-eps_decay=1000
+[2026-11-28 03:00:51] (5/22) DONE  CartPole-v1-ddqn-eps_decay=1000  [6.5 min]
+[2026-11-28 03:00:51] (6/22) START CartPole-v1-ddqn-eps_decay=10000
+[2026-11-28 03:02:44] (6/22) DONE  CartPole-v1-ddqn-eps_decay=10000  [1.9 min]
+[2026-11-28 03:02:44] (7/22) START CartPole-v1-ddqn-memory_size=1000
+[2026-11-28 03:17:27] (7/22) DONE  CartPole-v1-ddqn-memory_size=1000  [14.7 min]
+[2026-11-28 03:17:27] (8/22) START CartPole-v1-ddqn-memory_size=50000
+[2026-11-28 03:28:31] (8/22) DONE  CartPole-v1-ddqn-memory_size=50000  [11.1 min]
+[2026-11-28 03:28:31] (9/22) START CartPole-v1-ddqn-batch_size=32
+[2026-11-28 03:41:52] (9/22) DONE  CartPole-v1-ddqn-batch_size=32  [13.4 min]
+[2026-11-28 03:41:52] (10/22) START CartPole-v1-ddqn-batch_size=64
+[2026-11-28 03:58:41] (10/22) DONE  CartPole-v1-ddqn-batch_size=64  [16.8 min]
+[2026-11-28 03:58:41] (11/22) START Acrobot-v1-dqn-baseline
+[2026-11-28 04:01:27] (11/22) DONE  Acrobot-v1-dqn-baseline  [2.8 min]
+[2026-11-28 04:01:27] (12/22) START Acrobot-v1-ddqn-baseline
+[2026-11-28 04:04:26] (12/22) DONE  Acrobot-v1-ddqn-baseline  [3.0 min]
+[2026-11-28 04:04:26] (13/22) START Acrobot-v1-ddqn-gamma=0.9
+[2026-11-28 04:09:12] (13/22) DONE  Acrobot-v1-ddqn-gamma=0.9  [4.8 min]
+[2026-11-28 04:09:12] (14/22) START Acrobot-v1-ddqn-gamma=0.95
+[2026-11-28 04:12:48] (14/22) DONE  Acrobot-v1-ddqn-gamma=0.95  [3.6 min]
+[2026-11-28 04:12:48] (15/22) START Acrobot-v1-ddqn-lr=0.0001
+[2026-11-28 04:15:22] (15/22) DONE  Acrobot-v1-ddqn-lr=0.0001  [2.6 min]
+[2026-11-28 04:15:22] (16/22) START Acrobot-v1-ddqn-lr=0.0003
+[2026-11-28 04:17:59] (16/22) DONE  Acrobot-v1-ddqn-lr=0.0003  [2.6 min]
+[2026-11-28 04:17:59] (17/22) START Acrobot-v1-ddqn-eps_decay=1000
+[2026-11-28 04:20:41] (17/22) DONE  Acrobot-v1-ddqn-eps_decay=1000  [2.7 min]
+[2026-11-28 04:20:41] (18/22) START Acrobot-v1-ddqn-eps_decay=20000
+[2026-11-28 04:24:23] (18/22) DONE  Acrobot-v1-ddqn-eps_decay=20000  [3.7 min]
+[2026-11-28 04:24:23] (19/22) START Acrobot-v1-ddqn-memory_size=5000
+[2026-11-28 04:27:12] (19/22) DONE  Acrobot-v1-ddqn-memory_size=5000  [2.8 min]
+[2026-11-28 04:27:12] (20/22) START Acrobot-v1-ddqn-memory_size=100000
+[2026-11-28 04:30:04] (20/22) DONE  Acrobot-v1-ddqn-memory_size=100000  [2.9 min]
+[2026-11-28 04:30:04] (21/22) START Acrobot-v1-ddqn-batch_size=32
+[2026-11-28 04:32:45] (21/22) DONE  Acrobot-v1-ddqn-batch_size=32  [2.7 min]
+[2026-11-28 04:32:45] (22/22) START Acrobot-v1-ddqn-batch_size=64
+[2026-11-28 04:35:32] (22/22) DONE  Acrobot-v1-ddqn-batch_size=64  [2.8 min]
+[2026-11-28 04:35:32] === Finished: 22 ok, 0 failed [] ===
