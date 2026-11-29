@@ -6,6 +6,7 @@ Examples:
   python train.py --env MountainCar-v0 --algo ddqn --episodes 800
 """
 import argparse
+import json
 import os
 import time
 
@@ -46,6 +47,7 @@ def get_args():
     p.add_argument("--entity", default=None)        # W&B team/user, so both teammates log to one project
     p.add_argument("--group", default="baseline")  # e.g. baseline, hp-gamma, hp-lr (for filtering in W&B)
     p.add_argument("--name", default=None)         # run name shown in W&B
+    p.add_argument("--threads", type=int, default=0)  # torch CPU threads (0 = PyTorch default); 1 lets several runs share a CPU fairly
     args = vars(p.parse_args())
     for k, v in DEFAULTS[args["env"]].items():   # fill in env defaults
         if args[k] is None:
@@ -55,6 +57,11 @@ def get_args():
 
 def to_tensor(obs, device):
     return torch.tensor(obs, dtype=torch.float32, device=device).unsqueeze(0)
+
+
+# Local copy of everything that is sent to W&B, saved to results/<run>.json at the end.
+# This way the report tables/figures can be rebuilt even when W&B is offline or not synced yet.
+HISTORY = {"train": [], "test": []}
 
 
 def train(agent, env, cfg, device):
@@ -79,14 +86,16 @@ def train(agent, env, cfg, device):
             agent.soft_update_target()
             if terminated or truncated:
                 break
-        wandb.log({
+        row = {
             "train/episode": ep,
             "train/reward": ep_reward,
             "train/duration": t + 1,
             "train/epsilon": agent.epsilon(),
             "train/loss": float(np.mean(losses)) if losses else 0.0,
             "train/elapsed_sec": time.time() - t0,
-        })
+        }
+        wandb.log(row)
+        HISTORY["train"].append(row)  # local copy
         if ep % 20 == 0:
             print(f"ep {ep:4d} | reward {ep_reward:7.1f} | eps {agent.epsilon():.3f}")
     train_time = time.time() - t0
@@ -107,7 +116,9 @@ def test(agent, env, cfg, device):
             done = term or trunc
         durations.append(steps)
         rewards.append(total)
-        wandb.log({"test/episode": i, "test/duration": steps, "test/reward": total})
+        row = {"test/episode": i, "test/duration": steps, "test/reward": total}
+        wandb.log(row)
+        HISTORY["test"].append(row)  # local copy
     wandb.summary["test_mean_duration"] = float(np.mean(durations))
     wandb.summary["test_std_duration"] = float(np.std(durations))
     wandb.summary["test_mean_reward"] = float(np.mean(rewards))
@@ -137,6 +148,8 @@ def main():
                      name=cfg["name"] or f"{cfg['env']}-{cfg['algo']}-{cfg['group']}")
     cfg = dict(wandb.config)   # lets W&B sweeps override values
     torch.manual_seed(cfg["seed"]); np.random.seed(cfg["seed"])
+    if cfg.get("threads"):
+        torch.set_num_threads(cfg["threads"])
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     env = gym.make(cfg["env"])
@@ -147,8 +160,18 @@ def main():
     torch.save(agent.policy_net.state_dict(), f"models/{run.name}.pt")
     test(agent, env, cfg, device)
     env.close()
+    # Save the local results file (config + summary + full train/test history).
+    # Done BEFORE the video so a rendering problem can never lose the results.
+    os.makedirs("results", exist_ok=True)
+    with open(os.path.join("results", f"{run.name}.json"), "w", encoding="utf-8") as f:
+        json.dump({"config": cfg, "summary": {k: wandb.summary[k] for k in
+                   ["train_time_sec", "test_mean_duration", "test_std_duration", "test_mean_reward"]},
+                   **HISTORY}, f)
     if not cfg["no_video"]:
-        record(agent, cfg, device, run.name)
+        try:
+            record(agent, cfg, device, run.name)
+        except Exception as e:  # e.g. pygame/moviepy missing: keep the run, just skip the video
+            print(f"Video recording failed ({e}); the model can be re-recorded later.")
     run.finish()
 
 

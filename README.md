@@ -6,6 +6,12 @@
 | `dqn_agent.py` | Q-network, replay memory, DQN **and** DDQN update (`--algo dqn` / `ddqn`) |
 | `train.py` | Trains, logs to W&B, saves the model, runs 100 test episodes, records a video |
 | `sweep.yaml` | W&B sweep over gamma, epsilon decay, learning rate, memory size, batch size |
+| `run_hparams.py` | One-at-a-time hyperparameter study (2 extra values per parameter, DDQN) |
+| `run_tonight.py` | Runs the whole plan (baselines + hyperparameter runs); `--workers N` trains N runs in parallel |
+| `run_mountaincar.bat` | Windows one-click: trains the 12 MountainCar-v0 runs (W&B offline) |
+| `sync_wandb.bat` | Windows one-click: uploads the offline runs in `wandb/` to the team W&B project |
+| `export_results.py` | Downloads all W&B runs into `results_*.csv` |
+| `results/` | One JSON per run (config, summary, full train/test history), written by `train.py` |
 
 ## Step-by-step
 

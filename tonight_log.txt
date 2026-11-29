@@ -44,3 +44,42 @@
 [2026-11-28 04:32:45] (22/22) START Acrobot-v1-ddqn-batch_size=64
 [2026-11-28 04:35:32] (22/22) DONE  Acrobot-v1-ddqn-batch_size=64  [2.8 min]
 [2026-11-28 04:35:32] === Finished: 22 ok, 0 failed [] ===
+[2026-11-29 20:56:26] === Starting 12 runs ===
+[2026-11-29 20:56:26] (1/12) START MountainCar-v0-dqn-baseline
+[2026-11-29 20:56:26] (2/12) START MountainCar-v0-ddqn-baseline
+[2026-11-29 20:56:26] (3/12) START MountainCar-v0-ddqn-gamma=0.95
+[2026-11-29 20:56:26] (4/12) START MountainCar-v0-ddqn-gamma=0.999
+[2026-11-29 20:56:26] (5/12) START MountainCar-v0-ddqn-lr=0.0003
+[2026-11-29 20:56:26] (6/12) START MountainCar-v0-ddqn-lr=0.003
+[2026-11-29 21:03:11] (3/12) FAILED MountainCar-v0-ddqn-gamma=0.95 (exit code 3221225786) [6.8 min]
+[2026-11-29 21:03:11] (6/12) FAILED MountainCar-v0-ddqn-lr=0.003 (exit code 3221225786) [6.8 min]
+[2026-11-29 21:03:11] (4/12) FAILED MountainCar-v0-ddqn-gamma=0.999 (exit code 3221225786) [6.8 min]
+[2026-11-29 21:03:11] (5/12) FAILED MountainCar-v0-ddqn-lr=0.0003 (exit code 3221225786) [6.8 min]
+[2026-11-29 21:03:11] (1/12) FAILED MountainCar-v0-dqn-baseline (exit code 3221225786) [6.8 min]
+[2026-11-29 21:03:11] (2/12) FAILED MountainCar-v0-ddqn-baseline (exit code 3221225786) [6.8 min]
+[2026-11-29 21:15:03] === Starting 12 runs ===
+[2026-11-29 21:15:03] (1/12) START MountainCar-v0-dqn-baseline
+[2026-11-29 21:15:03] (2/12) START MountainCar-v0-ddqn-baseline
+[2026-11-29 21:15:03] (3/12) START MountainCar-v0-ddqn-gamma=0.95
+[2026-11-29 21:15:03] (4/12) START MountainCar-v0-ddqn-gamma=0.999
+[2026-11-29 21:15:03] (5/12) START MountainCar-v0-ddqn-lr=0.0003
+[2026-11-29 21:15:03] (6/12) START MountainCar-v0-ddqn-lr=0.003
+[2026-11-29 21:30:28] (1/12) DONE  MountainCar-v0-dqn-baseline  [15.4 min]
+[2026-11-29 21:30:28] (7/12) START MountainCar-v0-ddqn-eps_decay=5000
+[2026-11-29 21:30:51] (5/12) DONE  MountainCar-v0-ddqn-lr=0.0003  [15.8 min]
+[2026-11-29 21:30:51] (8/12) START MountainCar-v0-ddqn-eps_decay=50000
+[2026-11-29 21:30:51] (3/12) DONE  MountainCar-v0-ddqn-gamma=0.95  [15.8 min]
+[2026-11-29 21:30:51] (9/12) START MountainCar-v0-ddqn-memory_size=10000
+[2026-11-29 21:30:51] (6/12) DONE  MountainCar-v0-ddqn-lr=0.003  [15.8 min]
+[2026-11-29 21:30:51] (10/12) START MountainCar-v0-ddqn-memory_size=100000
+[2026-11-29 21:30:52] (4/12) DONE  MountainCar-v0-ddqn-gamma=0.999  [15.8 min]
+[2026-11-29 21:30:52] (11/12) START MountainCar-v0-ddqn-batch_size=32
+[2026-11-29 21:30:58] (2/12) DONE  MountainCar-v0-ddqn-baseline  [15.9 min]
+[2026-11-29 21:30:58] (12/12) START MountainCar-v0-ddqn-batch_size=64
+[2026-11-29 21:37:21] (12/12) DONE  MountainCar-v0-ddqn-batch_size=64  [6.4 min]
+[2026-11-29 21:37:47] (11/12) DONE  MountainCar-v0-ddqn-batch_size=32  [6.9 min]
+[2026-11-29 21:39:17] (7/12) DONE  MountainCar-v0-ddqn-eps_decay=5000  [8.8 min]
+[2026-11-29 21:39:18] (9/12) DONE  MountainCar-v0-ddqn-memory_size=10000  [8.4 min]
+[2026-11-29 21:39:28] (8/12) DONE  MountainCar-v0-ddqn-eps_decay=50000  [8.6 min]
+[2026-11-29 21:39:39] (10/12) DONE  MountainCar-v0-ddqn-memory_size=100000  [8.8 min]
+[2026-11-29 21:39:39] === Finished: 12 ok, 0 failed [] ===
