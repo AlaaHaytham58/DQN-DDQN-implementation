@@ -1,3 +1,53 @@
+# CMPS458 Assignments 3 and 4: DQN/DDQN and A2C/PPO/SAC with Weights & Biases
+
+This repository holds both assignments. Assignment 4 (policy gradient) reuses the Gymnasium
+environments, evaluation and W&B tracking of Assignment 3. Assignment 3 is documented further down.
+
+# Assignment 4: A2C, PPO and SAC
+
+Report: `report/CMPS458_Assignment4_PolicyGradient_Report.docx`.
+W&B project: `CMPS458-A4-Actor-Critic` on https://forge.coreweave.com (group `grid` = the 81 official runs,
+group `best` = the re-evaluated best model per environment and algorithm).
+
+## Files
+| File | What it does |
+|---|---|
+| `a2c_agent.py` | A2C: one Adam update per 32-step rollout, GAE advantages (bonus algorithm) |
+| `ppo_agent.py` | PPO: clipped objective, 1024-step rollouts, 10 epochs of minibatch 64 |
+| `sac_agent.py` | Discrete SAC: twin critics, Polyak targets, learned temperature, replay buffer |
+| `actor_critic.py`, `buffers.py` | Shared actor/critic networks, rollout buffer and GAE (A2C, PPO) |
+| `config.py`, `train.py` | Command-line options; `train.py --algo a2c\|ppo\|sac` runs one experiment |
+| `experiment.py`, `evaluation.py` | Run lifecycle, 100-episode test, RecordVideo, W&B logging |
+| `run_grid.py` | The hyperparameter grid: gamma {0.5, 0.7, 0.9} x lr {1e-3, 1e-4, 1e-5}, 81 runs |
+| `evaluate_best.py` | Picks the best run per (environment, algorithm), re-tests it and records its video |
+| `export_a4.py`, `make_charts_a4.py` | CSV export of every run; report figures in `charts/a4/` |
+| `assignment4/grid/<run>/` | Per run: checkpoint (`*.pt`), `results.json` (config, training curve, 100 test episodes), video |
+| `videos/assignment4/` | Video of the best model per environment and algorithm (9 videos) |
+| `tests/` | 30 unit tests (`py -m pytest tests`) |
+
+## Setup
+```powershell
+py -m pip install -r requirements.txt
+py -m wandb login --host https://api.forge.coreweave.com
+```
+
+## Run
+```powershell
+# one experiment (any of a2c, ppo, sac); --episodes equal to --total_steps so only the step budget stops it
+$env:OMP_NUM_THREADS=1
+py train.py --algo sac --env CartPole-v1 --gamma 0.9 --lr 0.001 --total_steps 200000 --episodes 200000 --wandb_mode online
+
+# the full grid (skips finished cells), then the best models, CSVs and figures
+py run_grid.py --member YourName --workers 6
+py evaluate_best.py --all --wandb
+py export_a4.py
+py make_charts_a4.py
+```
+Step budgets: CartPole-v1 200k, Acrobot-v1 300k, MountainCar-v0 500k environment steps, the same for every
+algorithm. Testing uses 100 deterministic episodes on seeds 10000-10099.
+
+---
+
 # CMPS458 Assignment 3: DQN / DDQN with Weights & Biases
 
 ## Files

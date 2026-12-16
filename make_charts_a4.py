@@ -134,11 +134,21 @@ def fig_test_duration(env, best, ddqn):
     for key, durations in series:
         ax.plot(range(len(durations)), durations, color=COLOR[key], lw=1.4,
                 ls="--" if key == "ddqn" else "-", label=LABEL[key])
+    # Constant series hide each other; name them on the line.
+    flat = {}
+    for key, durations in series:
+        if min(durations) == max(durations):
+            flat.setdefault(durations[0], []).append(LABEL[key].split(" ")[0])
+    for value, names in flat.items():
+        ax.annotate(f"{', '.join(names)}: {value:.0f} in every episode", (50, value), xytext=(0, -4),
+                    textcoords="offset points", ha="center", va="top", fontsize=7.5, color=TEXT,
+                    bbox=dict(boxstyle="square,pad=.15", fc="white", ec="none"))
     ax.set_xlabel("Test episode")
     ax.set_ylabel("Episode duration (steps)")
     better = "higher is better" if env == "CartPole-v1" else "lower is better"
-    ax.set_title(f"{env}: 100 test episodes ({better})", loc="left")
-    ax.legend(fontsize=7.5, loc="best")
+    fig.suptitle(f"{env}: duration of each of the 100 test episodes ({better})", fontsize=10,
+                 fontweight="bold", color=TEXT, x=.02, ha="left")
+    ax.legend(fontsize=7.5, ncol=len(series), loc="upper center", bbox_to_anchor=(.62, -.27))
     parts = box.boxplot([d for _, d in series], patch_artist=True, widths=.55,
                         medianprops=dict(color=TEXT, lw=1.2), whiskerprops=dict(color=MUTED),
                         capprops=dict(color=MUTED), flierprops=dict(marker="o", ms=3, mec=MUTED))
@@ -147,6 +157,7 @@ def fig_test_duration(env, best, ddqn):
     box.set_xticks(range(1, len(series) + 1), [LABEL[k].split(" ")[0] for k, _ in series], fontsize=8)
     box.set_title("Spread", loc="left")
     box.set_ylim(ax.get_ylim())
+    fig.tight_layout(rect=(0, 0, 1, .95))
     path = OUT / f"test_duration_{env.split('-')[0].lower()}.png"
     fig.savefig(path)
     plt.close(fig)
@@ -252,6 +263,68 @@ def fig_success(best_all, ddqn):
     return path
 
 
+def fig_test_reward(best_all, ddqn):
+    """Mean test reward +- std of the best model per algorithm; one panel per env (different scales)."""
+    fig, axes = plt.subplots(1, 3, figsize=(6.5, 2.7))
+    keys = ALGOS + ["ddqn"]
+    for ax, env in zip(axes, ENVS):
+        for i, key in enumerate(keys):
+            if key == "ddqn":
+                # Reward is +-duration (plus a constant), so its std equals the duration std.
+                mean, std = ddqn[env]["test_mean_reward"], ddqn[env]["test_std_duration"]
+            elif key in best_all.get(env, {}):
+                s = best_all[env][key]["summary"]
+                mean, std = s["test_mean_reward"], s["test_std_reward"]
+            else:
+                continue
+            ax.bar(i, mean, .7, color=COLOR[key], zorder=2, hatch="///" if key == "ddqn" else None,
+                   edgecolor="white" if key == "ddqn" else None)
+            ax.errorbar(i, mean, yerr=std, color=TEXT, lw=1, capsize=3, zorder=3)
+            ax.text(i, mean / 2, f"{mean:.0f}", ha="center", va="center", fontsize=7, color=TEXT,
+                    bbox=dict(boxstyle="square,pad=.15", fc="white", ec="none"), zorder=4)
+        ax.axhline(0, color="#bdbdbd", lw=.8, zorder=1)
+        ax.set_xticks(range(len(keys)), ["PPO", "SAC", "A2C", "DDQN"], fontsize=7.5)
+        ax.set_title(env, loc="left", fontsize=9)
+    axes[0].set_ylabel("Mean test reward ± std")
+    fig.suptitle("Test reward of the best model per algorithm, 100 episodes (higher is better; DDQN = A3 best)",
+                 fontsize=9.5, color=TEXT, x=.02, ha="left", fontweight="bold")
+    fig.tight_layout(rect=(0, 0, 1, .93))
+    path = OUT / "test_reward.png"
+    fig.savefig(path)
+    plt.close(fig)
+    return path
+
+
+def fig_stability(grid):
+    """Std of test duration of every grid cell; hollow markers fail every test, so their std means nothing."""
+    fig, axes = plt.subplots(1, 3, figsize=(6.5, 2.9), sharey=False)
+    offsets = {(g, lr): (gi * 3 + li - 4) * .06 for gi, g in enumerate(GAMMAS) for li, lr in enumerate(LRS)}
+    for ax, env in zip(axes, ENVS):
+        for i, algo in enumerate(ALGOS):
+            for r in grid.get((env, algo), []):
+                c, s = r["config"], r["summary"]
+                ok = s["test_success_rate"] > 0
+                ax.plot(i + offsets[(c["gamma"], c["lr"])], s["test_std_duration"], "o", ms=6,
+                        mfc=COLOR[algo] if ok else "white", mec=COLOR[algo], mew=1.5, zorder=3)
+        ax.set_xticks(range(3), [LABEL[a] for a in ALGOS], fontsize=8)
+        ax.set_xlim(-.6, 2.6)
+        top = max([r["summary"]["test_std_duration"] for a in ALGOS for r in grid.get((env, a), [])] + [10])
+        ax.set_ylim(-.06 * top, 1.1 * top)
+        ax.set_title(env, loc="left", fontsize=9)
+    axes[0].set_ylabel("Std of test duration (steps)")
+    handles = [matplotlib.lines.Line2D([], [], ls="", marker="o", ms=6, mfc=MUTED, mec=MUTED, label="succeeds in ≥ 1 test"),
+               matplotlib.lines.Line2D([], [], ls="", marker="o", ms=6, mfc="white", mec=MUTED, mew=1.5,
+                                       label="fails every test (std 0 = always fails)")]
+    fig.legend(handles=handles, ncol=2, fontsize=8, loc="lower center", bbox_to_anchor=(.5, -.04))
+    fig.suptitle("Spread of the 100 test durations for every trained grid cell (one dot per γ × lr cell)",
+                 fontsize=9.5, color=TEXT, x=.02, ha="left", fontweight="bold")
+    fig.tight_layout(rect=(0, .06, 1, .93))
+    path = OUT / "stability.png"
+    fig.savefig(path)
+    plt.close(fig)
+    return path
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     grid = load_grid()
@@ -270,6 +343,8 @@ def main():
     report["figures"]["heatmaps"] = str(fig_heatmaps(grid))
     report["figures"]["train_time"] = str(fig_train_time(grid, ddqn))
     report["figures"]["success"] = str(fig_success(best_all, ddqn))
+    report["figures"]["test_reward"] = str(fig_test_reward(best_all, ddqn))
+    report["figures"]["stability"] = str(fig_stability(grid))
     for (env, algo), runs in grid.items():
         for r in runs:
             c, s, tr = r["config"], r["summary"], r["train"]

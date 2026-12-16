@@ -70,7 +70,7 @@ def evaluate_best(run, out_dir, log_wandb):
     if log_wandb:
         with wandb.init(project=WANDB_PROJECT, entity=WANDB_ENTITY, group="best", job_type="best-eval",
                         name=f"best-{cfg['env']}-{cfg['algo']}-g{cfg['gamma']}-lr{cfg['lr']}",
-                        config={**cfg, "source_run_id": cfg["run_id"]}) as run_:
+                        config={**cfg, "phase": "best", "source_run_id": cfg["run_id"]}) as run_:
             run_.define_metric("test/episode")
             run_.define_metric("test/*", step_metric="test/episode")
             for row in tests:
