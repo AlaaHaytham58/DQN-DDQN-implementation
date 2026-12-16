@@ -17,17 +17,15 @@ import wandb
 from gymnasium.wrappers import RecordVideo
 
 from dqn_agent import DQNAgent
-
-# Reasonable starting hyperparameters per environment (tune these in the sweep).
-DEFAULTS = {
-    "CartPole-v1":    dict(episodes=500, gamma=0.99, lr=3e-4, eps_decay=2500,  memory_size=10000, batch_size=128),
-    "Acrobot-v1":     dict(episodes=300, gamma=0.99, lr=1e-3, eps_decay=5000,  memory_size=50000, batch_size=128),
-    "MountainCar-v0": dict(episodes=700, gamma=0.99, lr=1e-3, eps_decay=20000, memory_size=50000, batch_size=128),
-}
+from config import ACTOR_CRITIC, DEFAULTS, actor_args
 
 
-def get_args():
-    p = argparse.ArgumentParser()
+def get_args(argv=None):
+    probe = argparse.ArgumentParser(add_help=False)
+    probe.add_argument("--algo")
+    if probe.parse_known_args(argv)[0].algo in ACTOR_CRITIC:
+        return actor_args(argv)
+    p = argparse.ArgumentParser(epilog="Assignment 4 options: --algo {a2c,ppo} --help")
     p.add_argument("--env", default="CartPole-v1", choices=list(DEFAULTS))
     p.add_argument("--algo", default="dqn", choices=["dqn", "ddqn"])
     p.add_argument("--episodes", type=int)
@@ -48,7 +46,7 @@ def get_args():
     p.add_argument("--group", default="baseline")  # e.g. baseline, hp-gamma, hp-lr (for filtering in W&B)
     p.add_argument("--name", default=None)         # run name shown in W&B
     p.add_argument("--threads", type=int, default=0)  # torch CPU threads (0 = PyTorch default); 1 lets several runs share a CPU fairly
-    args = vars(p.parse_args())
+    args = vars(p.parse_args(argv))
     for k, v in DEFAULTS[args["env"]].items():   # fill in env defaults
         if args[k] is None:
             args[k] = v
@@ -144,6 +142,12 @@ def record(agent, cfg, device, run_name):
 
 def main():
     cfg = get_args()
+    if cfg["algo"] in ACTOR_CRITIC:
+        from experiment import run_experiment
+        folder = run_experiment(cfg)
+        print(f"Results saved in {folder}")
+        return folder
+
     run = wandb.init(project=cfg["project"], entity=cfg["entity"], config=cfg, group=cfg["group"],
                      name=cfg["name"] or f"{cfg['env']}-{cfg['algo']}-{cfg['group']}")
     cfg = dict(wandb.config)   # lets W&B sweeps override values
