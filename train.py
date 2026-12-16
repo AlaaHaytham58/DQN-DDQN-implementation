@@ -25,7 +25,7 @@ def get_args(argv=None):
     probe.add_argument("--algo")
     if probe.parse_known_args(argv)[0].algo in ACTOR_CRITIC:
         return actor_args(argv)
-    p = argparse.ArgumentParser(epilog="Assignment 4 options: --algo {a2c,ppo} --help")
+    p = argparse.ArgumentParser(epilog="Assignment 4 options: --algo {a2c,ppo,sac} --help")
     p.add_argument("--env", default="CartPole-v1", choices=list(DEFAULTS))
     p.add_argument("--algo", default="dqn", choices=["dqn", "ddqn"])
     p.add_argument("--episodes", type=int)

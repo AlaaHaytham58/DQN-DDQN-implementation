@@ -121,6 +121,8 @@ class SharedTests(unittest.TestCase):
     def test_pending(self, init):
         cfg = get_args(["--algo", "sac", "--wandb_mode", "online"])
         self.assertNotIn("eps_decay", cfg)
+        # Every listed algorithm is implemented; an unknown one must still fail before W&B starts.
+        cfg["algo"] = "unknown"
         with self.assertRaisesRegex(SystemExit, "not implemented"):
             run_experiment(cfg)
         init.assert_not_called()

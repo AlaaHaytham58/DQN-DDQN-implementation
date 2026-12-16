@@ -95,6 +95,9 @@ def run_experiment(cfg, trainer=None):
     if trainer is None and cfg["algo"] == "ppo":
         from ppo_agent import train_ppo
         trainer = train_ppo
+    if trainer is None and cfg["algo"] == "sac":
+        from sac_agent import train_sac
+        trainer = train_sac
     if trainer is None:
         raise SystemExit(f"{cfg['algo']} training is not implemented yet")
     device = cfg["device"]

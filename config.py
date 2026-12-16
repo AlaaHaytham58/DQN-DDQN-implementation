@@ -17,8 +17,17 @@ ACTOR_CRITIC = ("a2c", "ppo", "sac")
 def actor_args(argv):
     probe = argparse.ArgumentParser(add_help=False)
     probe.add_argument("--algo")
-    p = argparse.ArgumentParser(description="Assignment 4 (A2C and PPO available, SAC pending)")
+    p = argparse.ArgumentParser(description="Assignment 4 (A2C, PPO and discrete SAC)")
     algo = probe.parse_known_args(argv)[0].algo
+    if algo == "sac":
+        p.add_argument("--buffer_size", type=int, default=100_000)
+        p.add_argument("--batch_size", type=int, default=128)
+        p.add_argument("--tau", type=float, default=.005, help="Polyak factor for the target critics")
+        p.add_argument("--learning_starts", type=int, default=1000, help="Uniform random steps before updates")
+        p.add_argument("--target_entropy_ratio", type=float, default=.7,
+                       help="Target entropy as a fraction of log(n_actions); 0.98 made alpha diverge on CartPole")
+        p.add_argument("--init_alpha", type=float, default=1.)
+        p.add_argument("--log_every", type=int, default=1000, help="Average update metrics over this many steps")
     if algo == "ppo":
         p.add_argument("--minibatch_size", type=int, default=64)
         p.add_argument("--epochs", type=int, default=10)
@@ -37,7 +46,7 @@ def actor_args(argv):
     p.add_argument("--episodes", type=int)
     p.add_argument("--total_steps", type=int, help="Stop at this step or the episode limit, whichever comes first")
     p.add_argument("--gamma", type=float, default=0.9)
-    p.add_argument("--lr", type=float, default=3e-4 if algo == "ppo" else 1e-3)
+    p.add_argument("--lr", type=float, default=3e-4 if algo in ("ppo", "sac") else 1e-3)
     p.add_argument("--hidden", type=int, default=128)
     p.add_argument("--test_episodes", type=int, default=100)
     p.add_argument("--eval_seed", type=int, default=10000)
@@ -57,6 +66,11 @@ def actor_args(argv):
     if algo == "ppo":
         if cfg["minibatch_size"] < 1 or cfg["epochs"] < 1 or not 0 < cfg["clip_epsilon"] < 1:
             p.error("Require positive minibatch size and epochs, and clip epsilon in (0, 1)")
+    if algo == "sac":
+        if not 1 <= cfg["batch_size"] <= cfg["buffer_size"] or cfg["learning_starts"] < 0 or cfg["log_every"] < 1:
+            p.error("Require 1 <= batch size <= buffer size, nonnegative warm-up and positive log interval")
+        if not 0 < cfg["tau"] <= 1 or not 0 <= cfg["target_entropy_ratio"] <= 1 or not 0 < cfg["init_alpha"] < math.inf:
+            p.error("Require tau in (0, 1], target entropy ratio in [0, 1] and a finite positive initial alpha")
     if algo in ("a2c", "ppo"):
         if cfg["rollout_length"] < 1 or not 0 <= cfg["gae_lambda"] <= 1:
             p.error("Require a positive rollout length and lambda in [0, 1]")
