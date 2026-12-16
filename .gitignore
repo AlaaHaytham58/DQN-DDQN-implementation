@@ -7,3 +7,4 @@ _netrc
 logs/
 
 wandb_interrupted/
+node_modules/

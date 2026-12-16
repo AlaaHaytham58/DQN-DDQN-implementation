@@ -1,0 +1,20 @@
+CMPS458: Reinforcement Learning - Fall 2026
+Assignment 4: Policy Gradient Methods (A2C, PPO and SAC)
+Submitted to: Dr. Ayman AboElHassan
+
+Team members
+  1. Alaa Haytham Mahmoud Abdelaziz    1220116
+  2. Asmahan Ibrahim Yusuf Albitar     1220165
+
+GitHub repository
+  https://github.com/AlaaHaytham58/DQN-DDQN-implementation
+
+In the repository
+  Code (Gymnasium script, A2C/PPO/SAC models): train.py, a2c_agent.py, ppo_agent.py, sac_agent.py
+  Recorded videos of the best trained agents:  videos/assignment4/
+  Experiment charts:                           charts/a4/
+  Report:                                      report/CMPS458_Assignment4_PolicyGradient_Report.docx
+
+Weights & Biases experiment charts
+  Project: https://forge.coreweave.com/wandb/alaa-abdelaziz04-cairo-university/CMPS458-A4-Actor-Critic
+  Report:  https://forge.coreweave.com/wandb/alaa-abdelaziz04-cairo-university/CMPS458-A4-Actor-Critic/reports/CMPS458-Assignment-4:-A2C,-PPO-and-SAC--VmlldzoxODQ1MTE1Mg==

@@ -1,0 +1,11 @@
+{
+  "name": "cmps458-a4-report",
+  "private": true,
+  "description": "Builds report/CMPS458_Assignment4_PolicyGradient_Report.docx from the run results",
+  "scripts": {
+    "build": "node build_report.js content.js ../.. ../CMPS458_Assignment4_PolicyGradient_Report.docx"
+  },
+  "dependencies": {
+    "docx": "^9.17.0"
+  }
+}
