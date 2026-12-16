@@ -1,0 +1,68 @@
+{
+ "CartPole-v1|actor_critic": {
+  "test_success_rate": 0.03,
+  "test_mean_duration": 175.7,
+  "test_std_duration": 71.2382621910445,
+  "test_min_duration": 124.0,
+  "test_max_duration": 500.0,
+  "test_mean_reward": 175.7,
+  "test_std_reward": 71.2382621910445,
+  "test_min_reward": 124.0,
+  "test_max_reward": 500.0
+ },
+ "CartPole-v1|sac": {
+  "test_success_rate": 0.0,
+  "test_mean_duration": 91.26,
+  "test_std_duration": 7.145096220485768,
+  "test_min_duration": 77.0,
+  "test_max_duration": 107.0,
+  "test_mean_reward": 91.26,
+  "test_std_reward": 7.145096220485768,
+  "test_min_reward": 77.0,
+  "test_max_reward": 107.0
+ },
+ "Acrobot-v1|actor_critic": {
+  "test_success_rate": 0.0,
+  "test_mean_duration": 500.0,
+  "test_std_duration": 0.0,
+  "test_min_duration": 500.0,
+  "test_max_duration": 500.0,
+  "test_mean_reward": -500.0,
+  "test_std_reward": 0.0,
+  "test_min_reward": -500.0,
+  "test_max_reward": -500.0
+ },
+ "Acrobot-v1|sac": {
+  "test_success_rate": 0.0,
+  "test_mean_duration": 500.0,
+  "test_std_duration": 0.0,
+  "test_min_duration": 500.0,
+  "test_max_duration": 500.0,
+  "test_mean_reward": -500.0,
+  "test_std_reward": 0.0,
+  "test_min_reward": -500.0,
+  "test_max_reward": -500.0
+ },
+ "MountainCar-v0|actor_critic": {
+  "test_success_rate": 0.0,
+  "test_mean_duration": 200.0,
+  "test_std_duration": 0.0,
+  "test_min_duration": 200.0,
+  "test_max_duration": 200.0,
+  "test_mean_reward": -200.0,
+  "test_std_reward": 0.0,
+  "test_min_reward": -200.0,
+  "test_max_reward": -200.0
+ },
+ "MountainCar-v0|sac": {
+  "test_success_rate": 0.0,
+  "test_mean_duration": 200.0,
+  "test_std_duration": 0.0,
+  "test_min_duration": 200.0,
+  "test_max_duration": 200.0,
+  "test_mean_reward": -200.0,
+  "test_std_reward": 0.0,
+  "test_min_reward": -200.0,
+  "test_max_reward": -200.0
+ }
+}
