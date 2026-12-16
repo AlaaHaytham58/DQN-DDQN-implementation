@@ -21,9 +21,10 @@ def config(*args):
 class SACTests(unittest.TestCase):
     def test_defaults(self):
         cfg = get_args(["--algo", "sac"])
-        keys = "buffer_size batch_size tau learning_starts target_entropy_ratio init_alpha log_every lr".split()
-        self.assertEqual([cfg[k] for k in keys], [100_000, 128, .005, 1000, .7, 1., 1000, 3e-4])
-        for bad in (["--tau", "0"], ["--batch_size", "10", "--buffer_size", "5"], ["--target_entropy_ratio", "2"]):
+        keys = "buffer_size batch_size tau learning_starts target_entropy_ratio init_alpha max_alpha log_every lr".split()
+        self.assertEqual([cfg[k] for k in keys], [100_000, 128, .005, 1000, .7, 1., 10., 1000, 3e-4])
+        for bad in (["--tau", "0"], ["--batch_size", "10", "--buffer_size", "5"], ["--target_entropy_ratio", "2"],
+                    ["--init_alpha", "20"]):
             with self.assertRaises(SystemExit):
                 config(*bad)
 
@@ -107,6 +108,17 @@ class SACTests(unittest.TestCase):
             agent.update(buf.sample(32, "cpu"))
             # A fresh policy's entropy is between .1 and 1 times log 2.
             self.assertEqual(agent.log_alpha.item() < 0, falls)
+
+    def test_alpha_cap(self):
+        # A deterministic policy has zero entropy, below any positive target, so alpha keeps rising.
+        agent = SAC(4, 2, config("--hidden", "16", "--target_entropy_ratio", "1", "--lr", ".5",
+                                 "--init_alpha", "1", "--max_alpha", "2"), "cpu")
+        buf = ReplayBuffer(32, 4)
+        for _ in range(32):
+            buf.add(np.random.randn(4), 0, 0., np.random.randn(4), True)
+        for _ in range(20):
+            agent.update(buf.sample(32, "cpu"))
+        self.assertAlmostEqual(agent.log_alpha.exp().item(), 2., places=5)
 
     def test_checkpoint(self):
         with tempfile.TemporaryDirectory() as root, closing(gym.make("Acrobot-v1")) as env:

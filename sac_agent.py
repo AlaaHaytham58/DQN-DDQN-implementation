@@ -99,6 +99,7 @@ class SAC:
         self.critic = TwinQ(n_obs, n_actions, cfg["hidden"]).to(device)
         self.target = copy.deepcopy(self.critic).requires_grad_(False)
         self.log_alpha = torch.tensor(math.log(cfg["init_alpha"]), device=device, requires_grad=True)
+        self.max_log_alpha = math.log(cfg["max_alpha"])
         self.target_entropy = cfg["target_entropy_ratio"] * math.log(n_actions)
         # The grid learning rate drives every optimiser, so "lr" means the same for all algorithms.
         self.actor_opt = torch.optim.Adam(self.actor.parameters(), lr=cfg["lr"])
@@ -132,6 +133,11 @@ class SAC:
         self.alpha_opt.zero_grad(set_to_none=True)
         alpha_loss.backward()
         self.alpha_opt.step()
+        # Once the policy is deterministic its entropy gradient vanishes, so alpha would grow without
+        # bound until the soft targets overflow. Healthy runs never leave [0, init_alpha], so this cap
+        # leaves them unchanged.
+        with torch.no_grad():
+            self.log_alpha.clamp_(max=self.max_log_alpha)
 
         soft_update(self.target, self.critic, self.cfg["tau"])
         return dict(critic_loss=critic_loss.item(), actor_loss=actor_loss.item(),

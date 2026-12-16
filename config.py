@@ -27,6 +27,8 @@ def actor_args(argv):
         p.add_argument("--target_entropy_ratio", type=float, default=.7,
                        help="Target entropy as a fraction of log(n_actions); 0.98 made alpha diverge on CartPole")
         p.add_argument("--init_alpha", type=float, default=1.)
+        p.add_argument("--max_alpha", type=float, default=10.,
+                       help="Upper bound on alpha; without it alpha reached 1e34 on MountainCar and the run went NaN")
         p.add_argument("--log_every", type=int, default=1000, help="Average update metrics over this many steps")
     if algo == "ppo":
         p.add_argument("--minibatch_size", type=int, default=64)
@@ -69,8 +71,8 @@ def actor_args(argv):
     if algo == "sac":
         if not 1 <= cfg["batch_size"] <= cfg["buffer_size"] or cfg["learning_starts"] < 0 or cfg["log_every"] < 1:
             p.error("Require 1 <= batch size <= buffer size, nonnegative warm-up and positive log interval")
-        if not 0 < cfg["tau"] <= 1 or not 0 <= cfg["target_entropy_ratio"] <= 1 or not 0 < cfg["init_alpha"] < math.inf:
-            p.error("Require tau in (0, 1], target entropy ratio in [0, 1] and a finite positive initial alpha")
+        if not 0 < cfg["tau"] <= 1 or not 0 <= cfg["target_entropy_ratio"] <= 1 or not 0 < cfg["init_alpha"] <= cfg["max_alpha"] < math.inf:
+            p.error("Require tau in (0, 1], target entropy ratio in [0, 1] and 0 < initial alpha <= max alpha < inf")
     if algo in ("a2c", "ppo"):
         if cfg["rollout_length"] < 1 or not 0 <= cfg["gae_lambda"] <= 1:
             p.error("Require a positive rollout length and lambda in [0, 1]")
