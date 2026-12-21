@@ -1,6 +1,10 @@
 env,algo,gamma,lr,team_member,run_id,cells_found,train_time_sec,total_env_steps,test_mean_reward,test_std_reward,test_mean_duration,test_std_duration,test_success_rate,video
-Acrobot-v1,a2c,0.9,1e-05,Alaa,Acrobot-v1-a2c-g0.9-lr1e-05-s0-bd74d9df6ceb47099965b6107b4014f2,5,254.8582427999936,300000,-81.65,8.557306819321136,82.65,8.557306819321136,1.0,videos/assignment4/Acrobot-v1-a2c-best.mp4
-Acrobot-v1,ppo,0.9,1e-05,Alaa,Acrobot-v1-ppo-g0.9-lr1e-05-s0-bb5ecf14d61c4de8a03e4b731b264fce,5,236.21202469999844,300000,-121.31,105.64437467276713,122.24,105.39346469302544,0.93,videos/assignment4/Acrobot-v1-ppo-best.mp4
-CartPole-v1,sac,0.9,1e-05,Alaa,CartPole-v1-sac-g0.9-lr1e-05-s0-e71a541bb6d741f6bf1003281b5a9ed5,5,2050.3818186999997,200000,448.14,62.119726335520824,448.14,62.119726335520824,0.45,videos/assignment4/CartPole-v1-sac-best.mp4
-MountainCar-v0,a2c,0.7,1e-05,Alaa,MountainCar-v0-a2c-g0.7-lr1e-05-s0-4d683554e26e4c0395890a58629726be,4,411.8727435000037,500000,-200.0,0.0,200.0,0.0,0.0,videos/assignment4/MountainCar-v0-a2c-best.mp4
-MountainCar-v0,sac,0.5,0.0001,Alaa,MountainCar-v0-sac-g0.5-lr0.0001-s0-c29785bbfc404b31a5d96705e01862a0,8,2317.463098499982,500000,-200.0,0.0,200.0,0.0,0.0,videos/assignment4/MountainCar-v0-sac-best.mp4
+Acrobot-v1,a2c,0.9,1e-05,Alaa,Acrobot-v1-a2c-g0.9-lr1e-05-s0-bd74d9df6ceb47099965b6107b4014f2,9,254.8582427999936,300000,-81.65,8.557306819321136,82.65,8.557306819321136,1.0,videos/assignment4/Acrobot-v1-a2c-best.mp4
+Acrobot-v1,ppo,0.9,1e-05,Alaa,Acrobot-v1-ppo-g0.9-lr1e-05-s0-bb5ecf14d61c4de8a03e4b731b264fce,9,236.21202469999844,300000,-121.31,105.64437467276713,122.24,105.39346469302544,0.93,videos/assignment4/Acrobot-v1-ppo-best.mp4
+Acrobot-v1,sac,0.7,1e-05,Alaa,Acrobot-v1-sac-g0.7-lr1e-05-s0-b1f1c8c964744de0b664fcfe9063dcb4,9,1266.8763550000149,300000,-500.0,0.0,500.0,0.0,0.0,videos/assignment4/Acrobot-v1-sac-best.mp4
+CartPole-v1,a2c,0.9,0.001,Alaa,CartPole-v1-a2c-g0.9-lr0.001-s0-b869957749aa4af08161d6f24f1203ee,9,289.4591089000169,200000,500.0,0.0,500.0,0.0,1.0,videos/assignment4/CartPole-v1-a2c-best.mp4
+CartPole-v1,ppo,0.9,0.0001,Alaa,CartPole-v1-ppo-g0.9-lr0.0001-s0-759f0aa990b9427796ea7bb253521b35,9,478.63264499997604,200000,404.05,62.298535295783644,404.05,62.298535295783644,0.14,videos/assignment4/CartPole-v1-ppo-best.mp4
+CartPole-v1,sac,0.9,1e-05,Alaa,CartPole-v1-sac-g0.9-lr1e-05-s0-e71a541bb6d741f6bf1003281b5a9ed5,9,2050.3818186999997,200000,448.14,62.119726335520824,448.14,62.119726335520824,0.45,videos/assignment4/CartPole-v1-sac-best.mp4
+MountainCar-v0,a2c,0.5,0.0001,Asmahan,MountainCar-v0-a2c-g0.5-lr0.0001-s0-97569df47adf47fdaa3a1d5d75938e3a,9,1279.1652295000094,500000,-200.0,0.0,200.0,0.0,0.0,videos/assignment4/MountainCar-v0-a2c-best.mp4
+MountainCar-v0,ppo,0.9,0.001,Alaa,MountainCar-v0-ppo-g0.9-lr0.001-s0-7782cac8f710449dbb8d6f719d7691d8,9,769.7707860999944,500000,-200.0,0.0,200.0,0.0,0.0,videos/assignment4/MountainCar-v0-ppo-best.mp4
+MountainCar-v0,sac,0.5,0.0001,Alaa,MountainCar-v0-sac-g0.5-lr0.0001-s0-c29785bbfc404b31a5d96705e01862a0,9,2317.463098499982,500000,-200.0,0.0,200.0,0.0,0.0,videos/assignment4/MountainCar-v0-sac-best.mp4
