@@ -1,115 +1,115 @@
 {
- "versions": {
-  "python": "3.11.9",
-  "torch": "2.9.1",
-  "gymnasium": "1.4.0",
-  "wandb": "0.31.2"
- },
- "divergence": {
-  "entropy": "below 10⁻⁴²",
-  "alpha": "2 × 10³⁴",
-  "steps": "about 208,000"
- },
- "wandbReport": "https://forge.coreweave.com/wandb/alaa-abdelaziz04-cairo-university/CMPS458-A4-Actor-Critic/reports/CMPS458-Assignment-4:-A2C,-PPO-and-SAC--VmlldzoxODQ1MTE1Mg==",
- "numbers": {
-  "off_track": 86,
-  "stuck": 7,
-  "stuck_zero": 7,
-  "sac_goals": 232,
-  "sac_eps": 5492
- },
- "text": {
-  "gridPatterns": [
-   "Among the cells trained so far, two patterns hold. First, the largest γ wins: in all 5 algorithm–environment pairs where any cell succeeded, the best cell uses γ = 0.9. The effective horizon of an agent is about 1/(1 − γ) steps: 2 steps for γ = 0.5, about 3 for 0.7 and 10 for 0.9, which is short for all three tasks. Second, no algorithm reached the MountainCar flag in a single test episode with any setting, and SAC never reached the Acrobot goal in a test."
+  "versions": {
+    "python": "3.11.9",
+    "torch": "2.9.1",
+    "gymnasium": "1.4.0",
+    "wandb": "0.31.2"
+  },
+  "divergence": {
+    "entropy": "below 10⁻⁴²",
+    "alpha": "2 × 10³⁴",
+    "steps": "about 208,000"
+  },
+  "wandbReport": "https://forge.coreweave.com/wandb/alaa-abdelaziz04-cairo-university/CMPS458-A4-Actor-Critic/reports/CMPS458-Assignment-4:-A2C,-PPO-and-SAC--VmlldzoxODQ1MTE1Mg==",
+  "numbers": {
+    "off_track": 86,
+    "stuck": 7,
+    "stuck_zero": 7,
+    "sac_goals": 232,
+    "sac_eps": 5492
+  },
+  "text": {
+    "gridPatterns": [
+      "Across the full grid, two patterns hold. First, the largest γ wins: in all 5 algorithm–environment pairs where any cell succeeded, the best cell uses γ = 0.9. The effective horizon of an agent is about 1/(1 − γ) steps: 2 steps for γ = 0.5, about 3 for 0.7 and 10 for 0.9, which is short for all three tasks. Second, no algorithm reached the MountainCar flag in a single test episode with any setting, and SAC never reached the Acrobot goal in a test."
+    ],
+    "cartpoleStability": [
+      "A2C (γ 0.9, lr 10⁻³) is perfectly stable: all 100 test episodes lasted the full 500 steps, a standard deviation of 0, exactly like the best DDQN agent of Assignment 3. This is the deterministic policy, which always takes the most probable action. The stochastic policy that A2C follows during training was far less consistent: only 69 of its 1,090 training episodes reached 500, and its training reward over the last 10% of episodes averaged 221.0.",
+      "PPO's best agent (γ 0.9, lr 10⁻⁴) is much less consistent: 404.1 ± 62.3 steps, between 304 and 500, with 14 of 100 tests reaching 500. The diagnostics show why: the pole itself stays almost perfectly upright (on average 0.8° from vertical), but in 86 of the 100 tests the cart slowly drifts until it leaves the track. With γ = 0.9 the agent looks only about 10 steps ahead, so it cannot see a drift that takes hundreds of steps to end the episode; DDQN with γ = 0.9 failed in the same way in Assignment 3. PPO's training was also unstable: at lr 10⁻³ its 20-episode training reward reached 500.0 after 28,523 steps and then fell to 419.3 by the end, and at lr 10⁻⁴ it peaked at 499.4 and ended at 175.3. Because the final checkpoint is tested, these late drops show in the test results.",
+      "SAC's best agent (γ 0.9, lr 10⁻⁵) lies between the two: 448.1 ± 62.1 steps, with 45 of 100 tests reaching 500. It fails the same way as PPO: the pole stays upright (0.8° from vertical on average), and all 55 of its failed tests end with the cart leaving the track. Its deterministic test policy is again much better than its stochastic training policy, whose 20-episode training reward peaked at 363.6 and ended at 315.1."
+    ],
+    "acrobotStability": [
+      "A2C (γ 0.9, lr 10⁻⁵) is the most stable Acrobot agent: all 100 test episodes reached the goal, in 65–120 steps (82.7 ± 8.6). This matches the best DDQN of Assignment 3 (81.2 ± 9.8 steps), which used γ = 0.99. The agent behaves like a bang-bang controller: it applies full torque in one direction or the other in 99% of steps.",
+      "PPO's best agent (γ 0.9, lr 10⁻⁵) reached the goal in 93 of 100 tests, in 93.8 steps on average, but it has the largest spread (std 105 steps) because the other 7 tests ran to the 500-step limit. In all 7 of them the deterministic policy chose zero torque from the very first step: the arm hangs still at the bottom, the state never changes, and so the policy keeps choosing zero torque until the time limit. During training the stochastic policy escapes this state by chance, which is why the same agent's training reward was much better (−93.1 over the last 10% of episodes). The same mismatch is larger at γ = 0.7, lr 10⁻⁴: training reward −112.2, but only 6% of tests successful.",
+      "SAC failed every test episode in every trained cell. In 5,492 training episodes over its 9 cells it reached the goal only 232 times, about as rarely as random actions (0.9%), and in the γ = 0.9 cells that never reached it, the critic ended up predicting −10.0 for every state: −1/(1 − γ), the value of an agent that never finishes (Section 6.2).",
+      "Training was less stable than the best test results suggest. A2C learned fastest at the largest learning rates and then collapsed: at γ 0.9, lr 10⁻³ its 20-episode training reward reached −83.8 after only 8,663 steps, then fell to −489.5 as its policy entropy rose back to 1.098, the entropy of uniformly random actions (log 3 = 1.099). At lr 10⁻⁴ it peaked at −95.3 and ended at −332.3. Both agents failed every test. PPO at lr 10⁻³ drifted the same way in a milder form (peak −132.9, final −341.1); its clipped update kept the smaller learning rates stable."
+    ],
+    "mountaincarStability": [
+      "No policy-gradient agent reached the flag in any of the 100 test episodes, with any setting, so every MountainCar test lasted 200 steps and the standard deviation is 0 (Figure 6). This is consistent failure, not stability. Because every cell failed, the \"best\" MountainCar model of each algorithm is chosen only by the tie-breakers of Section 2.4, so the choice says little. The deterministic policies fail in different ways, which the trajectories show:",
+      "The best A2C agent never pushes in either direction, so the car simply rests at the bottom of the valley (its highest point averages −0.48, with the flag at 0.5). Its training policy stayed almost uniformly random, and the most probable action of a near-uniform policy happens to be the same in every state.",
+      "The best PPO agent (γ 0.9, lr 10⁻³) is the only run that reached the flag in training, once, after 433,779 steps. It pushes right in 83% of steps and left in 17%, and does build some momentum: its highest point averages −0.19 and its best test reached 0.03, still far from the flag.",
+      "The SAC agent chosen as best (γ 0.5, lr 10⁻⁴) pushes left in every step; its highest point averages −0.51 (best −0.40), so it barely leaves the bottom of the valley.",
+      "The only MountainCar agent from either assignment that reaches the flag is DDQN with batch size 64 (Assignment 3): 117.0 ± 22.8 steps, every test successful."
+    ],
+    "gridStability": [
+      "Figure 7 shows the spread of the test durations of every trained cell. Agents that succeed (filled markers) almost always have a large spread: 16–127 steps in CartPole and 26–169 steps for PPO in Acrobot, because some test episodes go well and others fail completely. Only 4 cells combine at least 90% success with a standard deviation under 20 steps: A2C at γ 0.5, lr 10⁻³ on CartPole-v1 (500.0 ± 0.0 steps); A2C at γ 0.7, lr 10⁻⁴ on CartPole-v1 (495.5 ± 16.2 steps); A2C at γ 0.9, lr 10⁻³ on CartPole-v1 (500.0 ± 0.0 steps); A2C at γ 0.9, lr 10⁻⁵ on Acrobot-v1 (82.7 ± 8.6 steps). Every hollow marker at 0 is an agent that failed every test: all MountainCar cells, every Acrobot SAC cell and the Acrobot A2C cells that collapsed.",
+      "A small spread alone does not make a good agent: SAC at γ 0.5, lr 10⁻⁴ on CartPole ended every test between 106 and 170 steps (121.8 ± 10.6), consistent but never reaching 500."
+    ],
+    "stabilityAnswer": "**Answer:** how stable the agents are depends on the algorithm, the learning rate and above all the environment. Where they succeed, the best A2C agents are very stable: 500 steps in every CartPole test, and 82.7 ± 8.6 steps with every Acrobot test successful, as consistent as the best DDQN of Assignment 3. The best PPO and SAC agents succeed often but are far less consistent: on CartPole, PPO reached 500 in 14% of tests and SAC in 45%, the other tests ending when the cart drifted off the track, and on Acrobot PPO froze at the bottom in 7 of 100 tests. SAC never reached the Acrobot goal and no agent reached the MountainCar flag, so their spread of 0 means consistent failure, not stability. Training was less stable than testing: at the larger learning rates A2C and PPO learned fastest and then lost what they had learned, and because the final checkpoint is tested, these collapses show in the results. Finally, the deterministic test policy can behave very differently from the stochastic training policy: much better on CartPole for all three algorithms, and much worse for PPO on Acrobot.",
+    "cartpoleSuitability": [
+      "CartPole suits policy-gradient methods well. The state is small, there are only two actions and the reward of +1 per step is dense, so every rollout carries a learning signal. All three algorithms learned to balance the pole: A2C reached a perfect test score (500 ± 0), SAC 448.1 and PPO 404.1, far above the untrained network's 175.7. A short horizon is enough for balancing, because a pole that starts to fall must be caught within a few steps, so γ = 0.7–0.9 (a horizon of 3–10 steps) kept the pole upright in every test of every best agent. It is not enough to keep the cart centred: every failed PPO and SAC test ended with the cart drifting off the track, a slow drift that a 10-step horizon cannot see. A γ close to 1, or a small penalty for the cart's distance from the centre, would fix this.",
+      "The weaknesses are stability and sample efficiency rather than ability. A2C and PPO use each rollout for one update (A2C) or a few epochs (PPO) and then discard it; PPO's training reward at lr 10⁻³ reached 500 early and fell to 419.3 by the end of training; and the stochastic training policies stayed far below their deterministic versions. Keeping the best checkpoint instead of the last, or lowering the learning rate during training, would remove most of the late drops."
+    ],
+    "acrobotSuitability": [
+      "Acrobot suits on-policy policy gradient well, provided the learning rate is small. A2C with lr 10⁻⁵ matched the best DDQN of Assignment 3 (82.7 against 81.2 steps) with γ = 0.9 instead of 0.99, and every one of its tests succeeded. A2C and PPO found the goal early: 15 of their 18 runs reached it within the first 10,500 steps, far sooner than random actions would (0.9% of episodes), and every successful episode then tells the policy which swings lead to the goal. Their multi-step (GAE) advantages carry that signal back over many steps in a single update.",
+      "Two weaknesses showed. Larger learning rates let A2C, and PPO at 10⁻³, drift back to random actions after they had learned the task, so the learning rate had to be small, which makes training slow. And the deterministic PPO policy can freeze at the bottom in a state where it never acts.",
+      "SAC, as configured by the grid, did not suit Acrobot. Without reaching the goal it has nothing to learn from: its critic predicted −1/(1 − γ) everywhere, the actor had no reason to prefer any action, and the learned temperature only held the policy's entropy near its target. The goal is about 80 steps away for a good policy, and with γ = 0.9 its value is discounted by 0.9⁸⁰ ≈ 0.0002. At γ = 0.99 the same SAC code solved Acrobot in 60,000 steps (Section 2.5), so SAC suits Acrobot only with a γ close to 1, which the grid does not include."
+    ],
+    "mountaincarSuitability": [
+      "MountainCar is poorly suited to policy-gradient methods as we applied them. The reward is −1 in every step until the flag, so an agent learns nothing until it reaches the flag at least once, and random actions never do (0 of 1,000 episodes): the car must first drive away from the goal to build momentum. A2C and PPO learn only from what their current policy experiences, and their entropy bonus produces random dithering, not the sustained rocking the task needs. In 500,000 steps each, the 18 A2C and PPO runs reached the flag only once in total, and the 9 SAC runs never did.",
+      "SAC's maximum-entropy objective did not help: its exploration is just as undirected, and with γ ≤ 0.9 the flag's reward 100 steps away is discounted by 0.9¹⁰⁰ ≈ 3 × 10⁻⁵, so even a lucky success would barely change the critic. DDQN in Assignment 3 had the same problem and solved MountainCar in only one of its eleven runs.",
+      "To solve MountainCar with policy gradient we would add what the task's sparse reward needs: γ ≥ 0.99, reward shaping (a bonus for the car's height or speed), directed exploration (a curiosity or count-based bonus), and many parallel environments so that the first success comes early. With these, policy gradient is a reasonable choice; without them, MountainCar mostly measures luck in exploration."
+    ],
+    "conclusion": [
+      "PPO, SAC and A2C were implemented in PyTorch and trained on CartPole-v1, Acrobot-v1 and MountainCar-v0 over a 3 × 3 grid of γ and learning rate, with every run tracked in Weights & Biases. A2C was the strongest algorithm in this grid: it was the only one to solve CartPole perfectly (500 ± 0), and on Acrobot it matched the best DDQN of Assignment 3 (82.7 steps, every test successful). PPO came close on both but was less consistent. SAC balanced CartPole well (448.1) but never reached the Acrobot goal with γ ≤ 0.9, and no algorithm reached the MountainCar flag."
+    ]
+  },
+  "summaryRows": [
+    [
+      "Solved?",
+      "Yes: A2C 500 ± 0 in every test",
+      "Yes: A2C 82.7 ± 8.6 steps, every test; PPO 93% of tests",
+      "No: 200 / 200 steps in every test"
+    ],
+    [
+      "Best algorithm",
+      "A2C (γ 0.9, lr 10⁻³)",
+      "A2C (γ 0.9, lr 10⁻⁵)",
+      "None"
+    ],
+    [
+      "Best cell per algorithm",
+      "PPO γ 0.9, 10⁻⁴; SAC γ 0.9, 10⁻⁵; A2C γ 0.9, 10⁻³",
+      "PPO γ 0.9, 10⁻⁵; A2C γ 0.9, 10⁻⁵",
+      "No cell succeeded"
+    ],
+    [
+      "Main failure mode",
+      "PPO and SAC: cart drifts off the track (short horizon)",
+      "A2C and PPO: collapse at large learning rates; SAC: goal never reached",
+      "Flag never reached; policies stay close to random"
+    ],
+    [
+      "Training time",
+      "A2C fastest (4.6 / 6.8 min); PPO 1.6–1.8×, SAC 6.2–8.7× A2C",
+      "A2C fastest (3.7 / 13.4 min); PPO 1.1–1.5×, SAC 6.7–6.9× A2C",
+      "A2C fastest (6.9 / 21.1 min); PPO 1.5–1.9×, SAC 6.3–9.3× A2C"
+    ],
+    [
+      "Compared with DDQN (A3)",
+      "A2C equals DDQN (500 ± 0); SAC (448.1) and PPO (404.1) below it",
+      "A2C equals DDQN (82.7 vs 81.2 steps, every test); PPO 93% of tests; SAC never reached the goal",
+      "Worse: DDQN reached the flag in 117.0 steps (1 of 11 A3 runs); no A4 agent did"
+    ],
+    [
+      "Reward structure",
+      "+1 per step (dense)",
+      "−1 per step until the goal",
+      "−1 per step until the flag (sparse)"
+    ]
   ],
-  "cartpoleStability": [
-   "A2C (γ 0.9, lr 10⁻³) is perfectly stable: all 100 test episodes lasted the full 500 steps, a standard deviation of 0, exactly like the best DDQN agent of Assignment 3. This is the deterministic policy, which always takes the most probable action. The stochastic policy that A2C follows during training was far less consistent: only 69 of its 1,090 training episodes reached 500, and its training reward over the last 10% of episodes averaged 221.0.",
-   "PPO's best agent (γ 0.9, lr 10⁻⁴) is much less consistent: 404.1 ± 62.3 steps, between 304 and 500, with 14 of 100 tests reaching 500. The diagnostics show why: the pole itself stays almost perfectly upright (on average 0.8° from vertical), but in 86 of the 100 tests the cart slowly drifts until it leaves the track. With γ = 0.9 the agent looks only about 10 steps ahead, so it cannot see a drift that takes hundreds of steps to end the episode; DDQN with γ = 0.9 failed in the same way in Assignment 3. PPO's training was also unstable: at lr 10⁻³ its 20-episode training reward reached 500.0 after 28,523 steps and then fell to 419.3 by the end, and at lr 10⁻⁴ it peaked at 499.4 and ended at 175.3. Because the final checkpoint is tested, these late drops show in the test results.",
-   "SAC's best agent (γ 0.9, lr 10⁻⁵) lies between the two: 448.1 ± 62.1 steps, with 45 of 100 tests reaching 500. It fails the same way as PPO: the pole stays upright (0.8° from vertical on average), and all 55 of its failed tests end with the cart leaving the track. Its deterministic test policy is again much better than its stochastic training policy, whose 20-episode training reward peaked at 363.6 and ended at 315.1."
-  ],
-  "acrobotStability": [
-   "A2C (γ 0.9, lr 10⁻⁵) is the most stable Acrobot agent: all 100 test episodes reached the goal, in 65–120 steps (82.7 ± 8.6). This matches the best DDQN of Assignment 3 (81.2 ± 9.8 steps), which used γ = 0.99. The agent behaves like a bang-bang controller: it applies full torque in one direction or the other in 99% of steps.",
-   "PPO's best agent (γ 0.9, lr 10⁻⁵) reached the goal in 93 of 100 tests, in 93.8 steps on average, but it has the largest spread (std 105 steps) because the other 7 tests ran to the 500-step limit. In all 7 of them the deterministic policy chose zero torque from the very first step: the arm hangs still at the bottom, the state never changes, and so the policy keeps choosing zero torque until the time limit. During training the stochastic policy escapes this state by chance, which is why the same agent's training reward was much better (−93.1 over the last 10% of episodes). The same mismatch is larger at γ = 0.7, lr 10⁻⁴: training reward −112.2, but only 6% of tests successful.",
-   "SAC failed every test episode in every trained cell. In 5,492 training episodes over its 9 cells it reached the goal only 232 times, about as rarely as random actions (0.9%), and in the γ = 0.9 cells that never reached it, the critic ended up predicting −10.0 for every state: −1/(1 − γ), the value of an agent that never finishes (Section 6.2).",
-   "Training was less stable than the best test results suggest. A2C learned fastest at the largest learning rates and then collapsed: at γ 0.9, lr 10⁻³ its 20-episode training reward reached −83.8 after only 8,663 steps, then fell to −489.5 as its policy entropy rose back to 1.098, the entropy of uniformly random actions (log 3 = 1.099). At lr 10⁻⁴ it peaked at −95.3 and ended at −332.3. Both agents failed every test. PPO at lr 10⁻³ drifted the same way in a milder form (peak −132.9, final −341.1); its clipped update kept the smaller learning rates stable."
-  ],
-  "mountaincarStability": [
-   "No policy-gradient agent reached the flag in any of the 100 test episodes, with any setting, so every MountainCar test lasted 200 steps and the standard deviation is 0 (Figure 6). This is consistent failure, not stability. Because every cell failed, the \"best\" MountainCar model of each algorithm is chosen only by the tie-breakers of Section 2.4, so the choice says little. The deterministic policies fail in different ways, which the trajectories show:",
-   "The best A2C agent never pushes in either direction, so the car simply rests at the bottom of the valley (its highest point averages −0.48, with the flag at 0.5). Its training policy stayed almost uniformly random, and the most probable action of a near-uniform policy happens to be the same in every state.",
-   "The best PPO agent (γ 0.9, lr 10⁻³) is the only run so far that reached the flag in training, once, after 433,779 steps. It pushes right in 83% of steps and left in 17%, and does build some momentum: its highest point averages −0.19 and its best test reached 0.03, still far from the flag.",
-   "The SAC agent chosen as best (γ 0.5, lr 10⁻⁴) pushes left in every step; its highest point averages −0.51 (best −0.40), so it barely leaves the bottom of the valley.",
-   "The only MountainCar agent from either assignment that reaches the flag is DDQN with batch size 64 (Assignment 3): 117.0 ± 22.8 steps, every test successful."
-  ],
-  "gridStability": [
-   "Figure 7 shows the spread of the test durations of every trained cell. Agents that succeed (filled markers) almost always have a large spread: 16–127 steps in CartPole and 26–169 steps for PPO in Acrobot, because some test episodes go well and others fail completely. Only 4 cells trained so far combine at least 90% success with a standard deviation under 20 steps: A2C at γ 0.5, lr 10⁻³ on CartPole-v1 (500.0 ± 0.0 steps); A2C at γ 0.7, lr 10⁻⁴ on CartPole-v1 (495.5 ± 16.2 steps); A2C at γ 0.9, lr 10⁻³ on CartPole-v1 (500.0 ± 0.0 steps); A2C at γ 0.9, lr 10⁻⁵ on Acrobot-v1 (82.7 ± 8.6 steps). Every hollow marker at 0 is an agent that failed every test: all MountainCar cells, every Acrobot SAC cell and the Acrobot A2C cells that collapsed.",
-   "A small spread alone does not make a good agent: SAC at γ 0.5, lr 10⁻⁴ on CartPole ended every test between 106 and 170 steps (121.8 ± 10.6), consistent but never reaching 500."
-  ],
-  "stabilityAnswer": "**Answer:** how stable the agents are depends on the algorithm, the learning rate and above all the environment. Where they succeed, the best A2C agents are very stable: 500 steps in every CartPole test, and 82.7 ± 8.6 steps with every Acrobot test successful, as consistent as the best DDQN of Assignment 3. The best PPO and SAC agents succeed often but are far less consistent: on CartPole, PPO reached 500 in 14% of tests and SAC in 45%, the other tests ending when the cart drifted off the track, and on Acrobot PPO froze at the bottom in 7 of 100 tests. SAC never reached the Acrobot goal and no agent reached the MountainCar flag, so their spread of 0 means consistent failure, not stability. Training was less stable than testing: at the larger learning rates A2C and PPO learned fastest and then lost what they had learned, and because the final checkpoint is tested, these collapses show in the results. Finally, the deterministic test policy can behave very differently from the stochastic training policy: much better on CartPole for all three algorithms, and much worse for PPO on Acrobot.",
-  "cartpoleSuitability": [
-   "CartPole suits policy-gradient methods well. The state is small, there are only two actions and the reward of +1 per step is dense, so every rollout carries a learning signal. All three algorithms learned to balance the pole: A2C reached a perfect test score (500 ± 0), SAC 448.1 and PPO 404.1, far above the untrained network's 175.7. A short horizon is enough for balancing, because a pole that starts to fall must be caught within a few steps, so γ = 0.7–0.9 (a horizon of 3–10 steps) kept the pole upright in every test of every best agent. It is not enough to keep the cart centred: every failed PPO and SAC test ended with the cart drifting off the track, a slow drift that a 10-step horizon cannot see. A γ close to 1, or a small penalty for the cart's distance from the centre, would fix this.",
-   "The weaknesses are stability and sample efficiency rather than ability. A2C and PPO use each rollout for one update (A2C) or a few epochs (PPO) and then discard it; PPO's training reward at lr 10⁻³ reached 500 early and fell to 419.3 by the end of training; and the stochastic training policies stayed far below their deterministic versions. Keeping the best checkpoint instead of the last, or lowering the learning rate during training, would remove most of the late drops."
-  ],
-  "acrobotSuitability": [
-   "Acrobot suits on-policy policy gradient well, provided the learning rate is small. A2C with lr 10⁻⁵ matched the best DDQN of Assignment 3 (82.7 against 81.2 steps) with γ = 0.9 instead of 0.99, and every one of its tests succeeded. A2C and PPO found the goal early: 15 of their 18 runs reached it within the first 10,500 steps, far sooner than random actions would (0.9% of episodes), and every successful episode then tells the policy which swings lead to the goal. Their multi-step (GAE) advantages carry that signal back over many steps in a single update.",
-   "Two weaknesses showed. Larger learning rates let A2C, and PPO at 10⁻³, drift back to random actions after they had learned the task, so the learning rate had to be small, which makes training slow. And the deterministic PPO policy can freeze at the bottom in a state where it never acts.",
-   "SAC, as configured by the grid, did not suit Acrobot. Without reaching the goal it has nothing to learn from: its critic predicted −1/(1 − γ) everywhere, the actor had no reason to prefer any action, and the learned temperature only held the policy's entropy near its target. The goal is about 80 steps away for a good policy, and with γ = 0.9 its value is discounted by 0.9⁸⁰ ≈ 0.0002. At γ = 0.99 the same SAC code solved Acrobot in 60,000 steps (Section 2.5), so SAC suits Acrobot only with a γ close to 1, which the grid does not include."
-  ],
-  "mountaincarSuitability": [
-   "MountainCar is poorly suited to policy-gradient methods as we applied them. The reward is −1 in every step until the flag, so an agent learns nothing until it reaches the flag at least once, and random actions never do (0 of 1,000 episodes): the car must first drive away from the goal to build momentum. A2C and PPO learn only from what their current policy experiences, and their entropy bonus produces random dithering, not the sustained rocking the task needs. In 500,000 steps each, the 18 A2C and PPO runs trained so far reached the flag only once in total, and the 9 SAC runs never did.",
-   "SAC's maximum-entropy objective did not help: its exploration is just as undirected, and with γ ≤ 0.9 the flag's reward 100 steps away is discounted by 0.9¹⁰⁰ ≈ 3 × 10⁻⁵, so even a lucky success would barely change the critic. DDQN in Assignment 3 had the same problem and solved MountainCar in only one of its eleven runs.",
-   "To solve MountainCar with policy gradient we would add what the task's sparse reward needs: γ ≥ 0.99, reward shaping (a bonus for the car's height or speed), directed exploration (a curiosity or count-based bonus), and many parallel environments so that the first success comes early. With these, policy gradient is a reasonable choice; without them, MountainCar mostly measures luck in exploration."
-  ],
-  "conclusion": [
-   "PPO, SAC and A2C were implemented in PyTorch and trained on CartPole-v1, Acrobot-v1 and MountainCar-v0 over a 3 × 3 grid of γ and learning rate, with every run tracked in Weights & Biases (81 of the 81 grid runs are included in this draft). A2C was the strongest algorithm in this grid: it was the only one to solve CartPole perfectly (500 ± 0), and on Acrobot it matched the best DDQN of Assignment 3 (82.7 steps, every test successful). PPO came close on both but was less consistent. SAC balanced CartPole well (448.1) but never reached the Acrobot goal with γ ≤ 0.9, and no algorithm reached the MountainCar flag."
+  "lessons": [
+    "**γ must cover the task's horizon.** The largest γ in the grid, 0.9, gave the best cell in all 5 pairs that succeeded, and the tasks that failed, MountainCar and SAC on Acrobot, needed a longer horizon than the grid offered. Even on CartPole, the short horizon let the cart drift off the track.",
+    "**For on-policy methods the learning rate decides stability.** A2C and PPO learned fastest at 10⁻³ and then fell back towards random actions; on Acrobot, only A2C with the smallest rate, 10⁻⁵, was stable to the end.",
+    "**Test the policy you will deploy.** The deterministic test policy differed sharply from the stochastic training policy: it made A2C perfect on CartPole and froze PPO at the bottom on Acrobot."
   ]
- },
- "summaryRows": [
-  [
-   "Solved?",
-   "Yes: A2C 500 ± 0 in every test",
-   "Yes: A2C 82.7 ± 8.6 steps, every test; PPO 93% of tests",
-   "No: 200 / 200 steps in every test"
-  ],
-  [
-   "Best algorithm",
-   "A2C (γ 0.9, lr 10⁻³)",
-   "A2C (γ 0.9, lr 10⁻⁵)",
-   "None"
-  ],
-  [
-   "Best cell per algorithm (so far)",
-   "PPO γ 0.9, 10⁻⁴; SAC γ 0.9, 10⁻⁵; A2C γ 0.9, 10⁻³",
-   "PPO γ 0.9, 10⁻⁵; A2C γ 0.9, 10⁻⁵",
-   "No cell succeeded"
-  ],
-  [
-   "Main failure mode",
-   "PPO and SAC: cart drifts off the track (short horizon)",
-   "A2C and PPO: collapse at large learning rates; SAC: goal never reached",
-   "Flag never reached; policies stay close to random"
-  ],
-  [
-   "Training time",
-   "*Asmahan*",
-   "*Asmahan*",
-   "*Asmahan*"
-  ],
-  [
-   "Compared with DDQN (A3)",
-   "*Asmahan*",
-   "*Asmahan*",
-   "*Asmahan*"
-  ],
-  [
-   "Reward structure",
-   "+1 per step (dense)",
-   "−1 per step until the goal",
-   "−1 per step until the flag (sparse)"
-  ]
- ],
- "lessons": [
-  "**γ must cover the task's horizon.** The largest γ in the grid, 0.9, gave the best cell in all 5 pairs that succeeded, and the tasks that failed, MountainCar and SAC on Acrobot, needed a longer horizon than the grid offered. Even on CartPole, the short horizon let the cart drift off the track.",
-  "**For on-policy methods the learning rate decides stability.** A2C and PPO learned fastest at 10⁻³ and then fell back towards random actions; on Acrobot, only A2C with the smallest rate, 10⁻⁵, was stable to the end.",
-  "**Test the policy you will deploy.** The deterministic test policy differed sharply from the stochastic training policy: it made A2C perfect on CartPole and froze PPO at the bottom on Acrobot."
- ]
 }

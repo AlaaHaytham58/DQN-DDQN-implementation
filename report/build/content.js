@@ -96,11 +96,16 @@ module.exports = {
     // ---------------------------------------------------------------- 2
     { h1: "2. Implementation and Experimental Setup", newPage: true },
     { h2: "2.1 Algorithms and Network Architecture" },
-    { todo: { who: "Asmahan", items: [
-      "The shared actor-critic networks (separate actor and critic MLPs, 2 × 128 Tanh), the rollout buffer and GAE [5].",
-      "A2C and PPO: what each update does, and how an episode that ends at the time limit (truncation) is bootstrapped while a real termination is not.",
-      "Table 2 below already lists every fixed setting of the three algorithms; keep it, or move it into your text.",
-    ] } },
+    { p: "A2C and PPO share the same actor-critic model and the same rollout code; they differ only in how a collected rollout is turned into updates. SAC, which is off-policy, is described separately in Section 2.1.1." },
+    { bullets: [
+      "**Networks:** the actor and the critic are two separate MLPs, each with two hidden layers of 128 Tanh units. The actor outputs one logit per action, and a categorical distribution over these logits is the policy π(a|s); the critic outputs a single state value V(s). During training the action is sampled from π; at test time the most probable action is taken (Section 2.2).",
+      "**Rollout buffer:** the agent interacts with one environment and stores, for every step, the observation, the action, its log-probability, the reward, the critic's value and whether the episode terminated or was truncated. A rollout is 32 steps for A2C and 1,024 steps for PPO; it is used for the update(s) and then discarded, because both methods are on-policy.",
+      "**Advantages (GAE [5]):** with the TD error δₜ = rₜ + γ (1 − terminatedₜ) V(sₜ₊₁) − V(sₜ), the advantage is Âₜ = δₜ + γλ Âₜ₊₁ with λ = 0.95, summed backwards through the rollout and restarted at every episode boundary. The critic is trained towards the returns Rₜ = Âₜ + V(sₜ).",
+      "**Termination versus truncation:** a real termination (the pole falls, the goal is reached) has no future, so its next value is zero. An episode cut by the time limit (500 or 200 steps) did not really end, so its last step is bootstrapped with the critic's value of the final observation. Treating truncation as termination would teach the critic that every state near the time limit is worth nothing.",
+      "**A2C update:** one gradient step per 32-step rollout on the loss −Âₜ log π(aₜ|sₜ) + 0.5 (Rₜ − V(sₜ))² − 0.01 H(π(·|sₜ)), averaged over the rollout, with the gradient norm clipped to 0.5. The entropy bonus H keeps the policy from becoming deterministic too early.",
+      "**PPO update [2]:** each 1,024-step rollout is reused for 10 epochs of minibatches of 64, with normalised advantages. The probability ratio ρₜ = π(aₜ|sₜ) / π_old(aₜ|sₜ) enters the clipped objective −min(ρₜÂₜ, clip(ρₜ, 1 − 0.2, 1 + 0.2) Âₜ), which stops the policy from moving far from the one that collected the data; the value loss, entropy bonus and gradient clipping are the same as in A2C.",
+    ] },
+    { p: "Table 2 lists every setting that was kept fixed across the grid." },
     { h3: "2.1.1 Soft Actor-Critic for discrete actions" },
     { p: "SAC is off-policy: every transition goes into a replay buffer of 100,000 transitions, and after 1,000 uniformly random warm-up steps the networks are updated once per environment step from minibatches of 128. Two critics Q₁ and Q₂ output the soft Q-value of every action at once, and the smaller of the two is used in the target to limit overestimation, as in Double DQN. Target copies of the critics follow them by Polyak averaging with τ = 0.005, as in our Assignment 3 DDQN." },
     { p: "Because the actions are discrete, the actor outputs a probability for every action and every expectation over actions is computed exactly instead of being sampled [4]:" },
@@ -132,9 +137,9 @@ module.exports = {
     ] },
     { table: { caption: "Hardware and software", widths: [1.6, 4], leftFirst: true, header: ["Item", "Value"], rows: [
       ["Alaa's laptop", "Intel Core i7-12700H (14 cores, 20 threads), 16 GB RAM, CPU only, Windows 11"],
-      ["Asmahan's laptop", "*Asmahan: CPU, RAM, operating system*"],
-      ["Software", `Python ${F.versions.python}, PyTorch ${F.versions.torch} (CPU), Gymnasium ${F.versions.gymnasium}, W&B ${F.versions.wandb}`],
-      ["Parallel runs", "Each run is a separate single-threaded process (OMP_NUM_THREADS = 1). On Alaa's laptop 4 to 10 runs (mostly 6) trained at the same time, so wall-clock training times include some competition for the CPU."],
+      ["Asmahan's laptop", "AMD Ryzen 7 7730U (8 cores, 16 threads), 16 GB RAM, CPU only, Windows 11"],
+      ["Software", `Python ${F.versions.python} (Alaa) and Python 3.14 (Asmahan), PyTorch ${F.versions.torch} (CPU), Gymnasium ${F.versions.gymnasium}, W&B ${F.versions.wandb}`],
+      ["Parallel runs", "Each run is a separate single-threaded process (OMP_NUM_THREADS = 1). On Alaa's laptop 4 to 10 runs (mostly 6) trained at the same time; Asmahan's 38 runs trained in one batch of 12 parallel runs. Wall-clock training times therefore include competition for the CPU."],
     ] } },
 
     { h2: "2.3 Environments" },
@@ -169,7 +174,7 @@ module.exports = {
     // ---------------------------------------------------------------- 3
     { h1: "3. Grid Search Results", newPage: true },
     { p: `Tables 6–8 list the test result of every grid cell and Figure 1 shows the same numbers as heatmaps. ${missing ? "Cells marked *pending* had not been trained yet when this draft was built." : ""}` },
-    { figure: { path: "charts/a4/hyperparameter_heatmaps.png", caption: "Mean test reward of every γ × learning-rate cell. Each row of panels is one environment and shares one colour scale; darker is better; — marks a cell not yet trained.", width: 6.2 } },
+    { figure: { path: "charts/a4/hyperparameter_heatmaps.png", caption: "Mean test reward of every γ × learning-rate cell. Each row of panels is one environment and shares one colour scale; darker is better.", width: 6.2 } },
     gridTable("CartPole-v1", " (higher is better)"),
     gridTable("Acrobot-v1", " (higher is better; −500 = goal never reached)"),
     gridTable("MountainCar-v0", " (higher is better; −200 = flag never reached)"),
@@ -183,14 +188,28 @@ module.exports = {
     // ---------------------------------------------------------------- 4 (Asmahan)
     { h1: "4. Question 1.1: Training Time and Performance", newPage: true },
     { q: "Question 1.1: For each of the classical environments, what is the difference between the RL models in terms of training time and performance?" },
-    { h2: "4.1 CartPole-v1" }, { todo: { who: "Asmahan", text: "Training time and performance of PPO, SAC and A2C on CartPole-v1." } },
-    { h2: "4.2 Acrobot-v1" }, { todo: { who: "Asmahan", text: "Training time and performance of PPO, SAC and A2C on Acrobot-v1." } },
-    { h2: "4.3 MountainCar-v0" }, { todo: { who: "Asmahan", text: "Training time and performance of PPO, SAC and A2C on MountainCar-v0." } },
+    { p: "Every run had the same budget of environment steps (Section 2.2), so the training time measures what each algorithm costs per step. Times can only be compared within one laptop: Asmahan's laptop was slower and ran 12 jobs at a time, Alaa's ran 4–10. Table 10 therefore gives both: Asmahan's runs (cells with γ 0.5 and 0.7, all trained in one batch) and Alaa's γ = 0.9 runs. The order of the three algorithms is the same on both laptops and in every environment; the training time of every run is plotted in charts/a4/train_time.png and logged in W&B." },
+    { table: { caption: "Mean wall-clock training time per run in minutes, with the ratio to A2C on the same laptop", widths: [1.6, 1.2, 1.7, 1.7], leftFirst: true,
+      header: ["Environment", "Algorithm", "Asmahan (γ 0.5–0.7)", "Alaa (γ 0.9)"], rows: [
+        ["CartPole-v1", "A2C", "6.8", "4.6"],
+        ["CartPole-v1", "PPO", "12.0 (1.8×)", "7.3 (1.6×)"],
+        ["CartPole-v1", "SAC", "59.2 (8.7×)", "28.7 (6.2×)"],
+        ["Acrobot-v1", "A2C", "13.4", "3.7"],
+        ["Acrobot-v1", "PPO", "19.5 (1.5×)", "4.2 (1.1×)"],
+        ["Acrobot-v1", "SAC", "90.1 (6.7×)", "25.5 (6.9×)"],
+        ["MountainCar-v0", "A2C", "21.1", "6.9"],
+        ["MountainCar-v0", "PPO", "31.5 (1.5×)", "12.8 (1.9×)"],
+        ["MountainCar-v0", "SAC", "132.5 (6.3×, one run)", "64.4 (9.3×)"],
+      ] } },
+    { p: "The cost follows from how many gradient updates each algorithm makes per environment step. A2C makes one small update per 32 steps (6,250 updates in CartPole's 200,000 steps). PPO makes 160 minibatch updates per 1,024 steps (about 31,000), but its updates are cheap next to stepping the environment and running the networks, so it costs only 1.1–1.9× as much as A2C. SAC makes one update per environment step (about 199,000), each through an actor, two critics and two target critics on a minibatch of 128, so it takes 6–9× as long as A2C. On Asmahan's laptop, where all runs of an algorithm shared the same load, times within one algorithm and environment varied by less than 10% (for example 87–94 minutes for Acrobot SAC); on Alaa's laptop the load changed, and MountainCar SAC took between 37 and 81 minutes." },
+    { h2: "4.1 CartPole-v1" },
+    { p: "**Time:** A2C is the fastest (4.6 minutes on Alaa's laptop), PPO takes 1.6–1.8× and SAC 6.2–8.7× as long. **Performance:** A2C is also the best: its best agent balanced the pole for all 500 steps in every test, and 4 of its 9 cells succeeded in at least half of their tests, including γ 0.5, lr 10⁻³ with a perfect 500 ± 0 as well. SAC's best agent (448.1, 45% of tests at 500) was second, but all three of its γ = 0.5 cells scored between 108 and 239, close to an untrained network (175.7). PPO's best agent scored 404.1 and none of its cells reached 500 in more than 26% of tests. On CartPole the cheapest algorithm was therefore also the best one, and SAC's 6–9× higher cost bought a result below A2C's." },
+    { h2: "4.2 Acrobot-v1" },
+    { p: "**Time:** A2C and PPO cost about the same (3.7 and 4.2 minutes on Alaa's laptop), while SAC took 6.7–6.9× as long as A2C, about 90 minutes per run on Asmahan's laptop. **Performance:** A2C produced the best single agent (82.7 ± 8.6 steps, every test successful), but only 2 of its 9 cells succeeded in at least half of their tests: at larger learning rates it learned and then collapsed (Section 5.2). PPO was the most robust: 8 of its 9 cells reached the goal in some tests and 4 in at least half, among them γ 0.5, lr 10⁻⁴, which succeeded in all 100 tests (127.4 steps on average) despite its short horizon. SAC, the most expensive, never reached the goal in any test of any cell." },
+    { h2: "4.3 MountainCar-v0" },
+    { p: "**Time:** MountainCar has the largest budget (500,000 steps), so every algorithm took longest here: A2C 6.9 and PPO 12.8 minutes on Alaa's laptop, and SAC 6.3–9.3× as long as A2C, up to 132.5 minutes for the one SAC run on Asmahan's laptop. **Performance:** no agent of any algorithm reached the flag in any test episode, so all three score −200 ± 0, and the training time bought nothing. The best models of this environment are chosen only by tie-breakers (Section 2.4) and do not rank the algorithms." },
     { h2: "4.4 Answer to Question 1.1" },
-    { todo: { who: "Asmahan", items: [
-      "Available data: train_time_sec of every run in results/a4_runs.csv; figures charts/a4/train_time.png and charts/a4/train_reward_<env>.png.",
-      "Compare training times only between runs from the same laptop, since the two laptops differ in speed. On Alaa's laptop 4–10 runs shared the CPU, and SAC (one gradient update per environment step) took about 3–10 times longer than PPO and A2C for the same number of steps.",
-    ] } },
+    { p: "**Answer:** in training time the ranking is the same in every environment and on both laptops: A2C is the fastest, PPO costs 1.1–1.9× as much and SAC 6–9× as much, because SAC makes a gradient update at every environment step while A2C and PPO update once per rollout. In performance, A2C gave the best agent on CartPole (500 ± 0) and on Acrobot (82.7 steps, every test successful), PPO was close to it and the most robust across the Acrobot grid, and SAC was competitive only on CartPole (448.1) and failed on Acrobot. No algorithm solved MountainCar. Within this grid, more training time did not buy better performance: the cheapest algorithm, A2C, was the best, and the most expensive, SAC, was the weakest. SAC's cost is per step, not per result: at γ = 0.99, outside the grid, it solved CartPole in 50,000 steps and Acrobot in 60,000 (Section 2.5), a quarter or less of the budget used here, so with a suitable γ it would need fewer steps than A2C and PPO, though each step stays more expensive." },
 
     // ---------------------------------------------------------------- 5 (Alaa)
     { h1: "5. Question 1.2: Stability of the Trained Agents", newPage: true },
@@ -223,25 +242,34 @@ module.exports = {
     // ---------------------------------------------------------------- 7-9 (Asmahan)
     { h1: "7. Question 2: Comparison with DDQN (Assignment 3)", newPage: true },
     { q: "Question 2: Compare the Policy Gradient results to the DDQN results from the previous assignment." },
-    { todo: { who: "Asmahan", items: [
-      "Per environment: the best PPO, SAC and A2C against the best DDQN of Assignment 3 (CartPole 500 ± 0; Acrobot 81.2 ± 9.8 steps; MountainCar 117.0 ± 22.8 steps, batch 64, the only A3 run that solved it). Tables 9–10 and Figures 2–6 already include the DDQN reference.",
-      "Best-model videos of A3 DDQN are in videos/assignment3-best/ and those of A4 in videos/assignment4/.",
-      "Keep in mind that every A3 run used γ = 0.99, which the A4 grid does not include.",
-    ] } },
+    { p: "Table 9 and Figures 2–6 include the best DDQN agent of Assignment 3 as a reference. The comparison is not like for like: every Assignment 3 run used γ = 0.99, while the Assignment 4 grid stops at γ = 0.9, and the step budgets differ." },
+    { bullets: [
+      "**CartPole-v1:** DDQN and A2C are equal: both balanced the pole for all 500 steps in every test. SAC (448.1 ± 62.1) and PPO (404.1 ± 62.3) are below DDQN, and every one of their failed tests ended with the cart drifting off the track, a long-horizon failure that γ = 0.9 cannot see and γ = 0.99 can.",
+      "**Acrobot-v1:** A2C matches DDQN: 82.7 ± 8.6 steps against 81.2 ± 9.8, with every test successful for both; the difference of 1.5 steps is well within the spread of either agent. PPO succeeded in 93% of tests (122.2 steps on average including the failures), so it is less reliable than DDQN. SAC never reached the goal at γ ≤ 0.9, but at γ = 0.99 the same SAC code scored −83 ± 14 with every test successful (Section 2.5), as good as DDQN.",
+      "**MountainCar-v0:** DDQN is better: its batch-64 run reached the flag in every test (117.0 ± 22.8 steps), while no Assignment 4 agent reached it once. This DDQN result is itself fragile, as only 1 of the 11 Assignment 3 runs solved MountainCar, so both methods struggle with its sparse reward.",
+    ] },
+    { p: "**Answer:** the best policy-gradient agent equals the best DDQN on CartPole (A2C, 500 ± 0) and on Acrobot (A2C, 82.7 against 81.2 steps), even with a discount factor of only 0.9 instead of 0.99, but does worse on MountainCar, where none of them reached the flag. DDQN's advantage there comes from γ = 0.99 and its replay buffer, which keeps a rare success and learns from it many times; A2C and PPO use each experience once. The SAC runs at γ = 0.99 in Section 2.5 suggest that much of the remaining gap is the discount factor rather than the family of algorithm. The videos of both assignments' best agents are in videos/assignment3-best/ and videos/assignment4/." },
     { h1: "8. Question 3: Best Hyperparameters Compared with Assignment 3" },
     { q: "Question 3: Do the hyperparameter tuning results match the best hyperparameters used in the previous assignment? Describe your interpretation." },
-    { todo: { who: "Asmahan", items: [
-      "Assignment 3: γ = 0.99 was best in every environment; the best learning rate was 3×10⁻⁴ on CartPole and 10⁻³ on Acrobot and MountainCar.",
-      "Assignment 4: the best cells are in Table 9 and Figure 1. The A4 grid stops at γ = 0.9, so its best γ cannot match A3 by construction: discuss why the largest γ in the grid won, and compare the learning rates directly.",
-    ] } },
+    { table: { caption: "Best hyperparameters of Assignment 3 (DDQN) and Assignment 4 (best cell of each algorithm that succeeded)", widths: [1.6, 2.2, 3.2], leftFirst: true,
+      header: ["Environment", "Assignment 3 (DDQN)", "Assignment 4"], rows: [
+        ["CartPole-v1", "γ 0.99, lr 3×10⁻⁴", "A2C γ 0.9, lr 10⁻³; PPO γ 0.9, lr 10⁻⁴; SAC γ 0.9, lr 10⁻⁵"],
+        ["Acrobot-v1", "γ 0.99, lr 10⁻³", "A2C γ 0.9, lr 10⁻⁵; PPO γ 0.9, lr 10⁻⁵"],
+        ["MountainCar-v0", "γ 0.99, lr 10⁻³", "No cell succeeded"],
+      ] } },
+    { p: "**Discount factor:** the results agree in direction. In Assignment 3, γ = 0.99 was best everywhere; in Assignment 4 the largest γ in the grid, 0.9, gave the best cell in all 5 algorithm–environment pairs that succeeded. Both point the same way: these tasks need a long horizon. The values cannot match, because 0.99 is not in the Assignment 4 grid. The preference is weaker than \"best everywhere\" suggests, though: with the full grid, γ = 0.5 came within a few steps of the best cell twice (A2C on CartPole at lr 10⁻³, also 500 ± 0; PPO on Acrobot at lr 10⁻⁴, every test successful in 127.4 steps). With one seed per cell, several of these wins for γ = 0.9 are within run-to-run noise." },
+    { p: "**Learning rate:** the results do not match. DDQN learned best at 10⁻³ on Acrobot and MountainCar and at 3×10⁻⁴ on CartPole, but the best Acrobot cells of A2C and PPO used 10⁻⁵, a hundred times smaller, and the best SAC cell on CartPole also used 10⁻⁵. Only A2C on CartPole preferred a large rate (10⁻³), close to DDQN's. The reason is how each method uses its data. DDQN learns from a replay buffer through a slowly moving target network, which damps each update. A2C and PPO update the policy directly from fresh and noisy on-policy rollouts, so a large step can push the policy back towards random actions, which is what happened to A2C and PPO at 10⁻³ on Acrobot (Section 5.2). SAC updates three networks at every step, so a small rate keeps its critic and temperature steady." },
+    { p: "**Interpretation:** the best hyperparameters depend on the algorithm, not only on the environment. The need for a long horizon carries over from DDQN, because it is a property of the task; the best learning rate does not, because it is a property of how stable each method's update is. Tuning results from one family of algorithms should not be reused for another without searching again." },
     { h1: "9. Limitations" },
-    { todo: { who: "Asmahan", items: [
-      "One seed per cell, so differences of a few steps are within run-to-run noise.",
-      "The final checkpoint is tested, so a late collapse in training lowers the result (A2C on Acrobot, PPO on CartPole).",
-      "The γ grid stops at 0.9, below the horizon Acrobot and MountainCar need.",
-      "Two laptops and up to 10 parallel runs, so training times are only roughly comparable.",
-      "Fixed settings that were not tuned: the entropy bonus 0.01, SAC's target entropy 0.7·log|A| and its α cap.",
-    ] } },
+    { bullets: [
+      "**One seed per cell.** Every grid cell was trained once, with seed 0, so differences of a few steps or a few percent of tests are within run-to-run noise. Several \"best\" cells won by very small margins, for example PPO on CartPole (404.1 at γ 0.9 against 404.0 at γ 0.7).",
+      "**The final checkpoint is tested.** An agent that learned and then collapsed late in training scores as a failure (A2C on Acrobot, PPO on CartPole). Keeping the best checkpoint would have given different, higher results.",
+      "**The γ grid stops at 0.9.** This horizon is shorter than Acrobot and MountainCar need, so the failures of SAC on Acrobot and of every algorithm on MountainCar say more about the grid than about the algorithms; SAC solved both CartPole and Acrobot at γ = 0.99 (Section 2.5).",
+      "**Tie-broken best models.** Where every cell failed (all of MountainCar, and SAC on Acrobot), the best model is chosen only by tie-breakers, so these best models and their videos do not rank the algorithms.",
+      "**Training times are only roughly comparable.** The runs used two laptops of different speed, with different Python versions, and 4–12 runs shared each CPU, so wall-clock times include competition for the CPU. Only ratios within one laptop are meaningful (Section 4).",
+      "**Fixed settings were not tuned.** The entropy bonus 0.01, the rollout lengths, SAC's target entropy 0.7·log|A| and its α cap were chosen in short preliminary runs (Section 2.5) and kept for every cell; other values could change the ranking.",
+      "**One video per best model.** Each video shows a single episode; the 100-episode test statistics, not the video, measure performance.",
+    ] },
 
     // ---------------------------------------------------------------- 10
     { h1: "10. Conclusion", newPage: true },
@@ -250,7 +278,7 @@ module.exports = {
       header: ["Aspect", "CartPole-v1", "Acrobot-v1", "MountainCar-v0"], rows: F.summaryRows } },
     { p: "Three lessons hold across the environments:" },
     { numbered: F.lessons },
-    { todo: { who: "Asmahan", text: "Add one or two sentences on training time and the DDQN comparison once Sections 4 and 7 are written, and fill the two rows of Table 11 marked for you." } },
+    { p: "In training time A2C was the cheapest in every environment, PPO cost 1.1–1.9× as much and SAC 6–9× as much, and the extra cost did not buy better results within this grid. Compared with the DDQN of Assignment 3, the best policy-gradient agent matched it on CartPole and Acrobot despite a shorter horizon (γ 0.9 instead of 0.99) and fell behind it on MountainCar, whose sparse reward neither approach handles reliably." },
 
     { h1: "References" },
     { numbered: [

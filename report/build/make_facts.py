@@ -169,7 +169,7 @@ for e, a in pairs:
         exceptions.append(f"{NAME[a]} on {e}, whose best cell uses γ {b['gamma']} ({m(b['test_mean_reward'])}"
                           + (f" against at most {m(top09)} with γ = 0.9)" if top09 is not None else ")"))
 T["gridPatterns"] = [
-    f"Among the cells trained so far, two patterns hold. First, the largest γ "
+    f"Across the full grid, two patterns hold. First, the largest γ "
     + (f"wins: in all {len(pairs)} algorithm–environment pairs where any cell succeeded, the best cell uses γ = 0.9"
        if len(g09) == len(pairs) else
        f"usually wins: in {len(g09)} of the {len(pairs)} algorithm–environment pairs where any cell succeeded, the "
@@ -247,7 +247,7 @@ T["mountaincarStability"] = [
     f"The best A2C agent {actions_txt(mcb['a2c'])}, so the car simply rests at the bottom of the valley (its highest point averages {m(mcb['a2c']['high'], 2)}, with the "
     f"flag at 0.5). Its training policy stayed almost uniformly random, and the most probable action of a "
     f"near-uniform policy happens to be the same in every state.",
-    f"The best PPO agent ({cell_name(mc['ppo'])}) is the only run so far that reached the flag in training, once, "
+    f"The best PPO agent ({cell_name(mc['ppo'])}) is the only run that reached the flag in training, once, "
     f"after {ppo_mc['first_success']:,} steps. It pushes right in {m(mcb['ppo']['right'], 0)}% of steps and "
     f"left in {m(mcb['ppo']['left'], 0)}%, and does build some momentum: its highest point averages "
     f"{m(mcb['ppo']['high'], 2)} and its best test reached {m(mcb['ppo']['best'], 2)}, still far from the flag.",
@@ -264,7 +264,7 @@ T["gridStability"] = [
     "Figure 7 shows the spread of the test durations of every trained cell. Agents that succeed (filled markers) "
     f"almost always have a large spread: {m(min(cp_std), 0)}–{m(max(cp_std), 0)} steps in CartPole and "
     f"{m(min(ac_ppo_std), 0)}–{m(max(ac_ppo_std), 0)} steps for PPO in Acrobot, because some test episodes go well "
-    f"and others fail completely. Only {len(tight)} cell{'s' if len(tight) != 1 else ''} trained so far combine "
+    f"and others fail completely. Only {len(tight)} cell{'s' if len(tight) != 1 else ''} combine "
     f"at least 90% success with a standard deviation under 20 steps: "
     + "; ".join(f"{NAME[a]} at γ {c['gamma']}, lr {LRS[c['lr']]} on {e} ({m(c['test_mean_duration'])} ± "
                 f"{m(c['test_std_duration'])} steps)" for e, a, c in tight)
@@ -333,7 +333,7 @@ T["mountaincarSuitability"] = [
     f"until the flag, so an agent learns nothing until it reaches the flag at least once, and random actions never "
     f"do (0 of 1,000 episodes): the car must first drive away from the goal to build momentum. A2C and PPO learn "
     f"only from what their current policy experiences, and their entropy bonus produces random dithering, not the "
-    f"sustained rocking the task needs. In 500,000 steps each, the {len(mc_pg)} A2C and PPO runs trained so far "
+    f"sustained rocking the task needs. In 500,000 steps each, the {len(mc_pg)} A2C and PPO runs "
     f"reached the flag {'only once' if mc_pg_flags == 1 else f'{mc_pg_flags} times'} in total, and the "
     f"{len(cells('MountainCar-v0', 'sac'))} SAC runs "
     + ("never did." if mc_sac_flags == 0 else f"{mc_sac_flags} times."),
@@ -349,8 +349,8 @@ T["mountaincarSuitability"] = [
 trained = sum(len(v) for v in data["cells"].values())
 T["conclusion"] = [
     f"PPO, SAC and A2C were implemented in PyTorch and trained on CartPole-v1, Acrobot-v1 and MountainCar-v0 "
-    f"over a 3 × 3 grid of γ and learning rate, with every run tracked in Weights & Biases ({trained} of the 81 "
-    f"grid runs are included in this draft). A2C was the strongest algorithm in this grid: it was the only one to "
+    f"over a 3 × 3 grid of γ and learning rate, with every run tracked in Weights & Biases. "
+    f"A2C was the strongest algorithm in this grid: it was the only one to "
     f"solve CartPole perfectly (500 ± 0), and on Acrobot it matched the best DDQN of Assignment 3 "
     f"({m(ac['a2c']['test_mean_duration'])} steps, every test successful). PPO came close on both but was less "
     f"consistent. SAC balanced CartPole well ({m(sac_cp['test_mean_duration'])}) but never reached the Acrobot goal "
@@ -369,12 +369,12 @@ F["summaryRows"] = [
      f"Yes: A2C {m(ac['a2c']['test_mean_duration'])} ± {m(ac['a2c']['test_std_duration'])} steps, every test; "
      f"PPO {round(100 * ac['ppo']['test_success_rate'])}% of tests", "No: 200 / 200 steps in every test"],
     ["Best algorithm", f"A2C ({cell_name(cp['a2c'])})", f"A2C ({cell_name(ac['a2c'])})", "None"],
-    ["Best cell per algorithm (so far)", cells_txt("CartPole-v1"), cells_txt("Acrobot-v1"), cells_txt("MountainCar-v0")],
+    ["Best cell per algorithm", cells_txt("CartPole-v1"), cells_txt("Acrobot-v1"), cells_txt("MountainCar-v0")],
     ["Main failure mode", "PPO and SAC: cart drifts off the track (short horizon)",
      "A2C and PPO: collapse at large learning rates; SAC: goal never reached",
      "Flag never reached; policies stay close to random"],
-    ["Training time", "*Asmahan*", "*Asmahan*", "*Asmahan*"],
-    ["Compared with DDQN (A3)", "*Asmahan*", "*Asmahan*", "*Asmahan*"],
+    ["Training time", "A2C fastest (4.6 / 6.8 min); PPO 1.6–1.8×, SAC 6.2–8.7× A2C", "A2C fastest (3.7 / 13.4 min); PPO 1.1–1.5×, SAC 6.7–6.9× A2C", "A2C fastest (6.9 / 21.1 min); PPO 1.5–1.9×, SAC 6.3–9.3× A2C"],
+    ["Compared with DDQN (A3)", "A2C equals DDQN (500 ± 0); SAC (448.1) and PPO (404.1) below it", "A2C equals DDQN (82.7 vs 81.2 steps, every test); PPO 93% of tests; SAC never reached the goal", "Worse: DDQN reached the flag in 117.0 steps (1 of 11 A3 runs); no A4 agent did"],
     ["Reward structure", "+1 per step (dense)", "−1 per step until the goal", "−1 per step until the flag (sparse)"],
 ]
 F["lessons"] = [
