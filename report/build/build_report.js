@@ -128,6 +128,30 @@ function block(b) {
   throw new Error("Unknown block " + JSON.stringify(b).slice(0, 80));
 }
 
+// Cairo University (left) and Faculty of Engineering (right) logos at the top of the cover.
+function logos() {
+  const files = ["gamm3a1.png", "gamm3a2.png"].map((f) => path.join(__dirname, f));
+  if (!files.every((f) => fs.existsSync(f))) return [new Paragraph({ spacing: { before: 1200 }, children: [] })];
+  const none = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
+  const noBorders = { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none };
+  const H = 120; // logo height in pixels (1.25 inch)
+  const img = (file) => {
+    const buf = fs.readFileSync(file);
+    const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20);
+    return new ImageRun({ type: "png", data: buf, transformation: { width: Math.round(H * w / h), height: H },
+      altText: { title: path.basename(file), description: "Logo", name: path.basename(file) } });
+  };
+  const half = Math.floor(TEXT_W / 2);
+  const cell = (file, align) => new TableCell({ borders: noBorders, width: { size: half, type: WidthType.DXA },
+    children: [new Paragraph({ alignment: align, children: [img(file)] })] });
+  return [
+    new Paragraph({ spacing: { before: 400 }, children: [] }),
+    new Table({ width: { size: TEXT_W, type: WidthType.DXA }, columnWidths: [half, TEXT_W - half], borders: noBorders,
+      rows: [new TableRow({ children: [cell(files[0], AlignmentType.LEFT), cell(files[1], AlignmentType.RIGHT)] })] }),
+    new Paragraph({ spacing: { before: 240 }, children: [] }),
+  ];
+}
+
 function cover(c) {
   const studentCols = [Math.floor(TEXT_W * 0.62), TEXT_W - Math.floor(TEXT_W * 0.62)];
   const sc = (t, i, head) => new TableCell({ borders, width: { size: studentCols[i], type: WidthType.DXA },
@@ -135,7 +159,7 @@ function cover(c) {
     shading: head ? { fill: "E8EEF7", type: ShadingType.CLEAR, color: "auto" } : undefined,
     children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: t, bold: head, font: FONT })] })] });
   return [
-    new Paragraph({ spacing: { before: 1200 }, children: [] }),
+    ...logos(),
     center("Cairo University", 32, true), center("Faculty of Engineering", 28, true),
     center("Computer Engineering Department", 24, false, 360),
     center("CMPS458: Reinforcement Learning", 28, true), center("Fall 2026", 24, false, 480),
