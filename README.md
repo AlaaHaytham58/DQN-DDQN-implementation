@@ -46,6 +46,17 @@ py make_charts_a4.py
 Step budgets: CartPole-v1 200k, Acrobot-v1 300k, MountainCar-v0 500k environment steps, the same for every
 algorithm. Testing uses 100 deterministic episodes on seeds 10000-10099.
 
+## Extra experiment: SAC with gamma = 0.99
+Outside the assignment grid (gamma 0.5, 0.7, 0.9) and not part of the 81 runs. Same 100 test seeds.
+
+| Environment | Best SAC in the grid | SAC, gamma 0.99, lr 1e-3 |
+|---|---|---|
+| CartPole-v1 | 448.1 (45% success) | **500.0 (100% success)** |
+| Acrobot-v1 | -500 (0% success) | **-81.5 (100% success)** |
+
+Reproduce with `py evaluate_gamma099.py`. Videos: `videos/assignment4/extra-gamma0.99/`.
+Figure: `charts/a4/sac_gamma099.png`. Table: `results/a4_sac_gamma099.csv`.
+
 ---
 
 # CMPS458 Assignment 3: DQN / DDQN with Weights & Biases

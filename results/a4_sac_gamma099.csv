@@ -1,0 +1,5 @@
+experiment,env,algo,gamma,lr,total_steps,test_mean_reward,test_std_reward,test_success_rate
+grid best,CartPole-v1,sac,0.9,1e-05,200000,448.14,62.12,0.45
+extra gamma 0.99,CartPole-v1,sac,0.99,0.001,50000,500.0,0.0,1.0
+grid best,Acrobot-v1,sac,0.7,1e-05,300000,-500.0,0.0,0.0
+extra gamma 0.99,Acrobot-v1,sac,0.99,0.001,60000,-81.48,12.2,1.0
